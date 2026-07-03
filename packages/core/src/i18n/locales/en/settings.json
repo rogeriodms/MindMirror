@@ -1,0 +1,45 @@
+{
+  "title": "Settings",
+  "language": {
+    "title": "Language",
+    "useDevice": "Use device language",
+    "manual": "App language"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "enabled": "Reminders enabled",
+    "morning": "Morning reminder",
+    "evening": "Evening reminder"
+  },
+  "security": {
+    "title": "Security",
+    "biometric": "Biometric/PIN lock"
+  },
+  "ai": {
+    "title": "Artificial intelligence",
+    "description": "Analysis runs on device. Experimental mode uses mock fallback until the local model is ready.",
+    "modes": {
+      "mock": "Mock (development)",
+      "on_device": "Experimental on-device",
+      "disabled": "Disabled"
+    },
+    "modelImported": "Model imported",
+    "modelMissing": "Model not imported"
+  },
+  "data": {
+    "title": "Data",
+    "export": "Export data (JSON)",
+    "exportIncludeJournal": "Include journal and check-ins",
+    "exportIncludeMetrics": "Include metrics",
+    "exportIncludeInsights": "Include insights",
+    "exportFailed": "Sharing is not available on this device.",
+    "exportRedact": "Redact sensitive text in export",
+    "deleteAll": "Delete all data",
+    "deleteConfirm": "This action is irreversible. All entries will be deleted."
+  },
+  "about": {
+    "title": "About",
+    "disclaimer": "Important notice",
+    "version": "Version {{version}}"
+  }
+}

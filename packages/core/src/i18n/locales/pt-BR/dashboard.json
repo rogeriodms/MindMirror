@@ -1,0 +1,33 @@
+{
+  "title": "Evolução",
+  "period7d": "7 dias",
+  "period30d": "30 dias",
+  "mood": "Humor",
+  "anxiety": "Ansiedade",
+  "energy": "Energia",
+  "sleep": "Sono",
+  "insufficientData": "Registre pelo menos 3 dias para ver gráficos",
+  "avgMood": "Humor médio",
+  "daysRecorded": "Dias registrados",
+  "topTag": "Contexto mais frequente",
+  "indicesTitle": "Índices",
+  "patternsTitle": "Padrões observados",
+  "wellbeing": "Bem-estar",
+  "discipline": "Disciplina",
+  "balance": "Equilíbrio emocional",
+  "burnout": "Burnout",
+  "emptyHint": "Continue registrando check-ins e diário para desbloquear gráficos e padrões.",
+  "emptySteps": "1. Check-in da manhã\n2. Check-in da noite\n3. Pelo menos um diário livre",
+  "patternsPending": "Padrões aparecem após mais alguns dias de registro consistente.",
+  "healthCorrelationsTitle": "Corpo e mente",
+  "healthCorrelations": {
+    "lowSleepAnxiety": "Quando você dorme menos, sua ansiedade tende a subir.",
+    "workoutMood": "Nos dias com mais atividade física, seu humor melhora em média {{diff}} pontos.",
+    "stepsEnergy": "Mais passos no dia parecem coincidir com mais energia."
+  },
+  "patterns": {
+    "lowSleepAnxiety": "Nos dias com sono abaixo de 5, sua ansiedade tende a subir.",
+    "highStress": "Você registrou estresse alto em {{count}} momentos neste período.",
+    "positiveMood": "Seu humor médio está em {{avg}} — acima da média."
+  }
+}

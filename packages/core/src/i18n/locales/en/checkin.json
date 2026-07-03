@@ -1,0 +1,69 @@
+{
+  "morning": {
+    "title": "Morning check-in",
+    "wakeFeeling": "How do I feel waking up?",
+    "sleepQuality": "How did I sleep?",
+    "gratitude": "What am I grateful for today",
+    "gratitudePlaceholder": "Item {{n}}",
+    "mainGoal": "Main goal for today",
+    "possibleObstacle": "What might get in the way?",
+    "plannedReaction": "How will I react if it happens?"
+  },
+  "evening": {
+    "title": "Evening check-in",
+    "dayRating": "How was my day?",
+    "mood": "Mood",
+    "anxiety": "Anxiety",
+    "stress": "Stress",
+    "energy": "Energy",
+    "biggestWin": "Biggest win",
+    "biggestMistake": "Biggest mistake",
+    "learned": "What I learned",
+    "goalStatus": "Goal completed?",
+    "improveTomorrow": "What to improve tomorrow"
+  },
+  "goalStatus": {
+    "done": "Done",
+    "partial": "Partial",
+    "not_done": "Not done"
+  },
+  "quick": {
+    "title": "How am I now?",
+    "mood": "Mood"
+  },
+  "journal": {
+    "title": "Free journal",
+    "placeholder": "What happened? How did you feel?",
+    "tags": "Context"
+  },
+  "detail": {
+    "notFound": "No check-in recorded today for this period.",
+    "start": "Start check-in"
+  },
+  "voice": {
+    "title": "Voice journal",
+    "body": "Record audio locally. Automatic transcription will be added in a future version.",
+    "start": "Start recording",
+    "stop": "Stop recording",
+    "recording": "Recording...",
+    "duration": "Duration: {{seconds}}s",
+    "noRecording": "Record audio before saving.",
+    "permissionDenied": "Microphone permission denied.",
+    "transcriptPending": "[Audio recorded — transcription pending]",
+    "play": "Play recording",
+    "playing": "Playing...",
+    "rerecord": "Record again",
+    "playbackError": "Could not play audio."
+  },
+  "tags": {
+    "work": "Work",
+    "family": "Family",
+    "training": "Training",
+    "study": "Study",
+    "financial": "Financial",
+    "relationship": "Relationship",
+    "health": "Health",
+    "leisure": "Leisure",
+    "other": "Other"
+  }
+}

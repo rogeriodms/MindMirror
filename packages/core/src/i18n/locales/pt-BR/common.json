@@ -1,0 +1,20 @@
+{
+  "appName": "MindMirror",
+  "tagline": "Entenda seus padrões. Cuide da sua mente. Evolua todos os dias.",
+  "save": "Salvar",
+  "cancel": "Cancelar",
+  "continue": "Continuar",
+  "back": "Voltar",
+  "edit": "Editar",
+  "delete": "Excluir",
+  "search": "Buscar",
+  "loading": "Carregando...",
+  "today": "Hoje",
+  "yesterday": "Ontem",
+  "days": "dias",
+  "streak": "{{count}} dias seguidos",
+  "scaleLabel": "{{value}}/10",
+  "next": "Próximo",
+  "stepOf": "Etapa {{current}} de {{total}}",
+  "error": "Algo deu errado. Tente novamente."
+}

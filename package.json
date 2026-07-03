@@ -1,0 +1,22 @@
+{
+  "name": "mindmirror",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build": "npm run build -w @mindmirror/core",
+    "typecheck": "npm run typecheck -w @mindmirror/core && npm run typecheck -w @mindmirror/mobile",
+    "test": "npm run test -w @mindmirror/core && npm run test -w @mindmirror/mobile",
+    "check": "npm run typecheck && npm run test",
+    "validate": "node scripts/validate-mvp.mjs",
+    "validate:beta": "node scripts/validate-beta.mjs",
+    "audit:report": "npm audit --json > docs/audit-report.json || true",
+    "audit:triage": "node scripts/audit-triage.mjs",
+    "dev": "npm run dev -w @mindmirror/mobile",
+    "build:dev:android": "npm run build:dev:android -w @mindmirror/mobile",
+    "build:preview:android": "npm run build:preview:android -w @mindmirror/mobile"
+  }
+}

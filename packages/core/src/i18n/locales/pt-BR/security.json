@@ -1,0 +1,12 @@
+{
+  "unlock": "Desbloquear",
+  "unlockTitle": "MindMirror",
+  "useBiometric": "Usar biometria",
+  "enterPin": "Digite seu PIN",
+  "setPin": "Definir PIN",
+  "confirmPin": "Confirmar PIN",
+  "pinMismatch": "PINs não coincidem",
+  "pinSet": "PIN configurado",
+  "wrongPin": "PIN incorreto",
+  "privacyOverlay": "MindMirror"
+}

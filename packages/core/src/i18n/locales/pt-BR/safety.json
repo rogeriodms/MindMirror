@@ -1,0 +1,17 @@
+{
+  "disclaimer": {
+    "title": "Aviso importante",
+    "body": "O MindMirror é uma ferramenta de autoconhecimento e organização pessoal. Ele não substitui avaliação, diagnóstico ou tratamento por psicólogo, psiquiatra ou outro profissional de saúde mental."
+  },
+  "crisis": {
+    "title": "Você não está sozinho",
+    "body": "Percebemos que você pode estar passando por um momento muito difícil. Por favor, considere buscar ajuda profissional.",
+    "cvv": "CVV — 188 (24 horas)",
+    "samu": "SAMU — 192",
+    "callCvv": "Ligar para CVV",
+    "callPrimary": "Ligar para apoio",
+    "safe": "Estou em segurança",
+    "seekHelp": "Busque um profissional de saúde mental"
+  },
+  "insightPrefix": "Com base nos seus registros..."
+}

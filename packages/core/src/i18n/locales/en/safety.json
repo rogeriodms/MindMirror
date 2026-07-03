@@ -1,0 +1,19 @@
+{
+  "disclaimer": {
+    "title": "Important notice",
+    "body": "MindMirror is a self-awareness and personal organization tool. It does not replace evaluation, diagnosis, or treatment by a psychologist, psychiatrist, or other mental health professional."
+  },
+  "crisis": {
+    "title": "You are not alone",
+    "body": "We noticed you may be going through a very difficult time. Please consider seeking professional help.",
+    "cvv": "988 Suicide & Crisis Lifeline",
+    "samu": "Emergency — 911",
+    "suicide988": "988 Suicide & Crisis Lifeline",
+    "emergency": "Emergency — 911",
+    "callCvv": "Call 988",
+    "callPrimary": "Call for support",
+    "safe": "I am safe",
+    "seekHelp": "Seek a mental health professional"
+  },
+  "insightPrefix": "Based on your entries..."
+}

@@ -1,0 +1,47 @@
+{
+  "expo": {
+    "name": "MindMirror",
+    "slug": "mindmirror",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "scheme": "mindmirror",
+    "userInterfaceStyle": "automatic",
+    "plugins": [
+      "expo-router",
+      "expo-localization",
+      [
+        "expo-notifications",
+        {
+          "sounds": []
+        }
+      ],
+      [
+        "expo-av",
+        {
+          "microphonePermission": "Permitir gravação de diário por voz."
+        }
+      ]
+    ],
+    "android": {
+      "package": "com.maggiotech.mindmirror",
+      "permissions": [
+        "RECORD_AUDIO",
+        "USE_BIOMETRIC",
+        "USE_FINGERPRINT",
+        "POST_NOTIFICATIONS"
+      ]
+    },
+    "ios": {
+      "bundleIdentifier": "com.maggiotech.mindmirror",
+      "infoPlist": {
+        "NSMicrophoneUsageDescription": "O MindMirror usa o microfone para diário por voz local.",
+        "NSFaceIDUsageDescription": "Desbloquear o MindMirror com biometria."
+      }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "mindmirror-beta-local"
+      }
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "appName": "MindMirror",
+  "tagline": "Understand your patterns. Care for your mind. Grow every day.",
+  "save": "Save",
+  "cancel": "Cancel",
+  "continue": "Continue",
+  "back": "Back",
+  "edit": "Edit",
+  "delete": "Delete",
+  "search": "Search",
+  "loading": "Loading...",
+  "today": "Today",
+  "yesterday": "Yesterday",
+  "days": "days",
+  "streak": "{{count}} day streak",
+  "scaleLabel": "{{value}}/10",
+  "next": "Next",
+  "stepOf": "Step {{current}} of {{total}}",
+  "error": "Something went wrong. Please try again."
+}

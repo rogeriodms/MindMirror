@@ -1,0 +1,33 @@
+{
+  "title": "Progress",
+  "period7d": "7 days",
+  "period30d": "30 days",
+  "mood": "Mood",
+  "anxiety": "Anxiety",
+  "energy": "Energy",
+  "sleep": "Sleep",
+  "insufficientData": "Log at least 3 days to see charts",
+  "avgMood": "Average mood",
+  "daysRecorded": "Days recorded",
+  "topTag": "Most frequent context",
+  "indicesTitle": "Indices",
+  "patternsTitle": "Observed patterns",
+  "wellbeing": "Wellbeing",
+  "discipline": "Discipline",
+  "balance": "Emotional balance",
+  "burnout": "Burnout",
+  "emptyHint": "Keep logging check-ins and journal entries to unlock charts and patterns.",
+  "emptySteps": "1. Morning check-in\n2. Evening check-in\n3. At least one free journal entry",
+  "patternsPending": "Patterns will appear after a few more consistent days of logging.",
+  "healthCorrelationsTitle": "Body and mind",
+  "healthCorrelations": {
+    "lowSleepAnxiety": "When you sleep less, your anxiety tends to rise.",
+    "workoutMood": "On more active days, your mood improves by {{diff}} points on average.",
+    "stepsEnergy": "More daily steps seem to coincide with higher energy."
+  },
+  "patterns": {
+    "lowSleepAnxiety": "On days with sleep below 5, your anxiety tends to rise.",
+    "highStress": "You logged high stress in {{count}} moments this period.",
+    "positiveMood": "Your average mood is {{avg}} — above average."
+  }
+}

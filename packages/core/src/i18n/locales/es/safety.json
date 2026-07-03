@@ -1,0 +1,19 @@
+{
+  "disclaimer": {
+    "title": "Aviso importante",
+    "body": "MindMirror es una herramienta de autoconocimiento y organización personal. No sustituye la evaluación, diagnóstico o tratamiento de un psicólogo, psiquiatra u otro profesional de salud mental."
+  },
+  "crisis": {
+    "title": "No estás solo",
+    "body": "Notamos que puedes estar pasando por un momento muy difícil. Por favor, considera buscar ayuda profesional.",
+    "cvv": "Línea de la vida — 024",
+    "samu": "Emergencias — 112",
+    "telefonoAnar": "Teléfono ANAR — 900 525 100",
+    "emergency112": "Emergencias — 112",
+    "callCvv": "Llamar a la línea de ayuda",
+    "callPrimary": "Llamar para apoyo",
+    "safe": "Estoy a salvo",
+    "seekHelp": "Busca un profesional de salud mental"
+  },
+  "insightPrefix": "Según tus registros..."
+}

@@ -1,0 +1,26 @@
+{
+  "morning": {
+    "title": "Bom dia",
+    "body": "Como você está se sentindo hoje?"
+  },
+  "evening": {
+    "title": "Boa noite",
+    "body": "Como foi seu dia? Reserve um momento para registrar."
+  },
+  "missed": {
+    "title": "MindMirror",
+    "body": "Você ainda não registrou como foi seu dia."
+  },
+  "busyDay": {
+    "title": "Dia cheio?",
+    "body": "Quer gravar um áudio de 2 minutos em vez de escrever?"
+  },
+  "lowSleep": {
+    "title": "Sono",
+    "body": "Você dormiu pouco nos últimos dias. Como está sua energia hoje?"
+  },
+  "followUp": {
+    "title": "Acompanhamento",
+    "body": "Há {{days}} dias você comentou uma preocupação. Como isso evoluiu?"
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "title": "Configurações",
+  "language": {
+    "title": "Idioma",
+    "useDevice": "Usar idioma do aparelho",
+    "manual": "Idioma do app"
+  },
+  "notifications": {
+    "title": "Notificações",
+    "enabled": "Lembretes ativos",
+    "morning": "Lembrete da manhã",
+    "evening": "Lembrete da noite"
+  },
+  "security": {
+    "title": "Segurança",
+    "biometric": "Bloqueio por biometria/PIN"
+  },
+  "ai": {
+    "title": "Inteligência artificial",
+    "description": "Análises rodam no aparelho. O modo experimental usa fallback simulado até o modelo local estar pronto.",
+    "modes": {
+      "mock": "Simulado (desenvolvimento)",
+      "on_device": "Local experimental",
+      "disabled": "Desativada"
+    },
+    "modelImported": "Modelo importado",
+    "modelMissing": "Modelo não importado"
+  },
+  "data": {
+    "title": "Dados",
+    "export": "Exportar dados (JSON)",
+    "exportIncludeJournal": "Incluir diário e check-ins",
+    "exportIncludeMetrics": "Incluir métricas",
+    "exportIncludeInsights": "Incluir insights",
+    "exportFailed": "Compartilhamento indisponível neste dispositivo.",
+    "exportRedact": "Redigir textos sensíveis na exportação",
+    "deleteAll": "Apagar todos os dados",
+    "deleteConfirm": "Esta ação é irreversível. Todos os registros serão apagados."
+  },
+  "about": {
+    "title": "Sobre",
+    "disclaimer": "Aviso importante",
+    "version": "Versão {{version}}"
+  }
+}

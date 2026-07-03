@@ -1,0 +1,32 @@
+{
+  "welcome": {
+    "title": "Bem-vindo ao MindMirror",
+    "subtitle": "Seu espelho mental para autoconhecimento"
+  },
+  "disclaimer": {
+    "title": "Importante",
+    "body": "O MindMirror é uma ferramenta de autoconhecimento. Não substitui psicólogo, psiquiatra ou atendimento médico.",
+    "accept": "Entendi e concordo"
+  },
+  "privacy": {
+    "title": "Seus dados ficam aqui",
+    "body": "Tudo é salvo apenas neste dispositivo. Nada é enviado para a nuvem."
+  },
+  "language": {
+    "title": "Idioma",
+    "useDevice": "Usar idioma do aparelho",
+    "select": "Escolher idioma",
+    "deviceHint": "Atualmente: {{locale}}"
+  },
+  "reminders": {
+    "title": "Lembretes",
+    "morning": "Manhã",
+    "evening": "Noite"
+  },
+  "biometric": {
+    "title": "Proteger o app",
+    "body": "Use biometria ou PIN para proteger seus registros",
+    "enable": "Ativar proteção",
+    "skip": "Agora não"
+  }
+}

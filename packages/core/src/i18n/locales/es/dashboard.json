@@ -1,0 +1,33 @@
+{
+  "title": "Evolución",
+  "period7d": "7 días",
+  "period30d": "30 días",
+  "mood": "Ánimo",
+  "anxiety": "Ansiedad",
+  "energy": "Energía",
+  "sleep": "Sueño",
+  "insufficientData": "Registra al menos 3 días para ver gráficos",
+  "avgMood": "Ánimo promedio",
+  "daysRecorded": "Días registrados",
+  "topTag": "Contexto más frecuente",
+  "indicesTitle": "Índices",
+  "patternsTitle": "Patrones observados",
+  "wellbeing": "Bienestar",
+  "discipline": "Disciplina",
+  "balance": "Equilibrio emocional",
+  "burnout": "Burnout",
+  "emptyHint": "Sigue registrando check-ins y diario para desbloquear gráficos y patrones.",
+  "emptySteps": "1. Check-in de la mañana\n2. Check-in de la noche\n3. Al menos una entrada libre",
+  "patternsPending": "Los patrones aparecerán después de algunos días más de registro consistente.",
+  "healthCorrelationsTitle": "Cuerpo y mente",
+  "healthCorrelations": {
+    "lowSleepAnxiety": "Cuando duermes menos, tu ansiedad tiende a subir.",
+    "workoutMood": "En días con más actividad física, tu ánimo mejora en promedio {{diff}} puntos.",
+    "stepsEnergy": "Más pasos diarios parecen coincidir con más energía."
+  },
+  "patterns": {
+    "lowSleepAnxiety": "En días con sueño por debajo de 5, tu ansiedad tiende a subir.",
+    "highStress": "Registraste estrés alto en {{count}} momentos en este período.",
+    "positiveMood": "Tu ánimo promedio es {{avg}} — por encima del promedio."
+  }
+}

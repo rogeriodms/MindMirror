@@ -1,0 +1,69 @@
+{
+  "morning": {
+    "title": "Check-in da manhã",
+    "wakeFeeling": "Como estou ao acordar?",
+    "sleepQuality": "Como dormi?",
+    "gratitude": "Pelo que sou grato hoje",
+    "gratitudePlaceholder": "Item {{n}}",
+    "mainGoal": "Objetivo principal de hoje",
+    "possibleObstacle": "O que pode me atrapalhar?",
+    "plannedReaction": "Como vou reagir se isso acontecer?"
+  },
+  "evening": {
+    "title": "Check-in da noite",
+    "dayRating": "Como foi meu dia?",
+    "mood": "Humor",
+    "anxiety": "Ansiedade",
+    "stress": "Estresse",
+    "energy": "Energia",
+    "biggestWin": "Maior vitória",
+    "biggestMistake": "Maior erro",
+    "learned": "O que aprendi",
+    "goalStatus": "Objetivo cumprido?",
+    "improveTomorrow": "O que melhorar amanhã?"
+  },
+  "goalStatus": {
+    "done": "Feito",
+    "partial": "Parcial",
+    "not_done": "Não feito"
+  },
+  "quick": {
+    "title": "Como estou agora?",
+    "mood": "Humor"
+  },
+  "journal": {
+    "title": "Diário livre",
+    "placeholder": "O que aconteceu? O que sentiu?",
+    "tags": "Contexto"
+  },
+  "detail": {
+    "notFound": "Nenhum check-in registrado hoje para este período.",
+    "start": "Fazer check-in"
+  },
+  "voice": {
+    "title": "Diário por voz",
+    "body": "Grave um áudio localmente. A transcrição automática será adicionada em uma versão futura.",
+    "start": "Iniciar gravação",
+    "stop": "Parar gravação",
+    "recording": "Gravando...",
+    "duration": "Duração: {{seconds}}s",
+    "noRecording": "Grave um áudio antes de salvar.",
+    "permissionDenied": "Permissão de microfone negada.",
+    "transcriptPending": "[Áudio gravado — transcrição pendente]",
+    "play": "Ouvir gravação",
+    "playing": "Reproduzindo...",
+    "rerecord": "Gravar novamente",
+    "playbackError": "Não foi possível reproduzir o áudio."
+  },
+  "tags": {
+    "work": "Trabalho",
+    "family": "Família",
+    "training": "Treino",
+    "study": "Estudo",
+    "financial": "Financeiro",
+    "relationship": "Relacionamento",
+    "health": "Saúde",
+    "leisure": "Lazer",
+    "other": "Outro"
+  }
+}

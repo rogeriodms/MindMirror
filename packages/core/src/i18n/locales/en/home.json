@@ -1,0 +1,19 @@
+{
+  "title": "Today",
+  "greeting": "Hello",
+  "morningCard": "Morning check-in",
+  "eveningCard": "Evening check-in",
+  "done": "Done",
+  "pending": "Pending",
+  "quickMood": "How am I now?",
+  "journal": "Free journal",
+  "voiceJournal": "Voice journal",
+  "todayGoal": "Today's goal",
+  "streak": "{{count}} day streak",
+  "nav": {
+    "home": "Today",
+    "history": "History",
+    "dashboard": "Progress",
+    "settings": "Settings"
+  }
+}

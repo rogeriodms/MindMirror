@@ -1,0 +1,32 @@
+{
+  "welcome": {
+    "title": "Welcome to MindMirror",
+    "subtitle": "Your mental mirror for self-awareness"
+  },
+  "disclaimer": {
+    "title": "Important",
+    "body": "MindMirror is a self-awareness tool. It does not replace a psychologist, psychiatrist, or medical care.",
+    "accept": "I understand and agree"
+  },
+  "privacy": {
+    "title": "Your data stays here",
+    "body": "Everything is saved only on this device. Nothing is sent to the cloud."
+  },
+  "language": {
+    "title": "Language",
+    "useDevice": "Use device language",
+    "select": "Choose language",
+    "deviceHint": "Currently: {{locale}}"
+  },
+  "reminders": {
+    "title": "Reminders",
+    "morning": "Morning",
+    "evening": "Evening"
+  },
+  "biometric": {
+    "title": "Protect the app",
+    "body": "Use biometrics or PIN to protect your entries",
+    "enable": "Enable protection",
+    "skip": "Not now"
+  }
+}
