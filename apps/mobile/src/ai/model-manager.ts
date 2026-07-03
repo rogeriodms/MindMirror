@@ -1,4 +1,5 @@
 import * as FileSystem from 'expo-file-system/legacy';
+import { safeError } from '../utils/safe-logger';
 
 export type ModelKind = 'llm' | 'embedding' | 'whisper';
 
@@ -18,11 +19,16 @@ export interface ModelCatalogEntry {
   version: string;
   fileName: string;
   expectedSizeMb: number;
+  /** Exact byte size for integrity check after download. */
+  expectedBytes: number;
   downloadUrl: string;
 }
 
 const MODELS_DIR = `${FileSystem.documentDirectory}models/`;
 const MANIFESTS_PATH = `${FileSystem.documentDirectory}models/manifests.json`;
+
+/** Byte size tolerance (±2%) so minor CDN variations don't fail the integrity check. */
+const SIZE_TOLERANCE = 0.02;
 
 export const MODEL_CATALOG: Record<ModelKind, ModelCatalogEntry> = {
   llm: {
@@ -30,7 +36,8 @@ export const MODEL_CATALOG: Record<ModelKind, ModelCatalogEntry> = {
     name: 'llama-3.2-1b-instruct-q4',
     version: '1.0.0',
     fileName: 'llama-3.2-1b-instruct-q4_k_m.gguf',
-    expectedSizeMb: 800,
+    expectedSizeMb: 770,
+    expectedBytes: 807694464,
     downloadUrl:
       'https://huggingface.co/bartowski/Llama-3.2-1B-Instruct-GGUF/resolve/main/Llama-3.2-1B-Instruct-Q4_K_M.gguf',
   },
@@ -38,21 +45,28 @@ export const MODEL_CATALOG: Record<ModelKind, ModelCatalogEntry> = {
     kind: 'embedding',
     name: 'nomic-embed-text-v1.5-q8',
     version: '1.0.0',
-    fileName: 'nomic-embed-text-v1.5-f16.gguf',
-    expectedSizeMb: 80,
+    fileName: 'nomic-embed-text-v1.5.Q8_0.gguf',
+    expectedSizeMb: 140,
+    expectedBytes: 146146432,
     downloadUrl:
-      'https://huggingface.co/nomic-ai/nomic-embed-text-v1.5-GGUF/resolve/main/nomic-embed-text-v1.5-f16.gguf',
+      'https://huggingface.co/nomic-ai/nomic-embed-text-v1.5-GGUF/resolve/main/nomic-embed-text-v1.5.Q8_0.gguf',
   },
   whisper: {
     kind: 'whisper',
     name: 'whisper-base-q5',
     version: '1.0.0',
     fileName: 'ggml-base-q5_1.bin',
-    expectedSizeMb: 60,
+    expectedSizeMb: 57,
+    expectedBytes: 59707625,
     downloadUrl:
       'https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base-q5_1.bin',
   },
 };
+
+function isSizeAcceptable(actual: number, expected: number): boolean {
+  if (expected <= 0) return actual > 0;
+  return actual >= expected * (1 - SIZE_TOLERANCE);
+}
 
 /** @deprecated use MODEL_CATALOG.llm */
 export const DEFAULT_MODEL = MODEL_CATALOG.llm;
@@ -165,41 +179,64 @@ export async function removeModel(kind: ModelKind): Promise<void> {
 }
 
 export async function isModelReady(kind: ModelKind = 'llm'): Promise<boolean> {
-  return !!(await getModelPath(kind));
+  const path = await getModelPath(kind);
+  if (!path) return false;
+  const catalog = MODEL_CATALOG[kind];
+  const manifest = await getModelManifest(kind);
+  return isSizeAcceptable(manifest?.sizeBytes ?? 0, catalog.expectedBytes);
 }
 
 export type DownloadProgress = (progress: number) => void;
 
+/**
+ * Downloads a model with integrity verification. On any failure it cleans up the
+ * partial file and manifest and returns null instead of throwing, so callers
+ * (including the automatic background downloader) never surface an error.
+ */
 export async function downloadModel(
   kind: ModelKind,
   onProgress?: DownloadProgress,
-): Promise<ModelManifest> {
+): Promise<ModelManifest | null> {
   const catalog = MODEL_CATALOG[kind];
-  await ensureModelsDir();
   const dest = `${MODELS_DIR}${catalog.fileName}`;
 
-  const callback = onProgress
-    ? (data: { totalBytesWritten: number; totalBytesExpectedToWrite: number }) => {
-        if (data.totalBytesExpectedToWrite > 0) {
-          onProgress(data.totalBytesWritten / data.totalBytesExpectedToWrite);
+  try {
+    await ensureModelsDir();
+
+    const callback = onProgress
+      ? (data: { totalBytesWritten: number; totalBytesExpectedToWrite: number }) => {
+          const total =
+            data.totalBytesExpectedToWrite > 0
+              ? data.totalBytesExpectedToWrite
+              : catalog.expectedBytes;
+          if (total > 0) onProgress(Math.min(1, data.totalBytesWritten / total));
         }
-      }
-    : undefined;
+      : undefined;
 
-  const result = await FileSystem.createDownloadResumable(
-    catalog.downloadUrl,
-    dest,
-    {},
-    callback,
-  ).downloadAsync();
+    const result = await FileSystem.createDownloadResumable(
+      catalog.downloadUrl,
+      dest,
+      {},
+      callback,
+    ).downloadAsync();
 
-  if (!result?.uri) throw new Error(`Download failed for ${kind}`);
-  const info = await FileSystem.getInfoAsync(dest);
-  return saveDownloadedModel(
-    kind,
-    catalog.fileName,
-    info.exists && 'size' in info ? info.size ?? 0 : 0,
-  );
+    if (!result?.uri) throw new Error(`empty download result for ${kind}`);
+
+    const info = await FileSystem.getInfoAsync(dest);
+    const size = info.exists && 'size' in info ? info.size ?? 0 : 0;
+    if (!isSizeAcceptable(size, catalog.expectedBytes)) {
+      throw new Error(
+        `size mismatch for ${kind}: got ${size}, expected ~${catalog.expectedBytes}`,
+      );
+    }
+
+    return await saveDownloadedModel(kind, catalog.fileName, size);
+  } catch (e) {
+    safeError(`model download failed: ${kind}`, e);
+    await FileSystem.deleteAsync(dest, { idempotent: true }).catch(() => {});
+    await removeModel(kind).catch(() => {});
+    return null;
+  }
 }
 
 export async function loadNativeModel(): Promise<boolean> {

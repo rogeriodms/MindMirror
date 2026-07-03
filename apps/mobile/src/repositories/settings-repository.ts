@@ -27,6 +27,7 @@ export class SettingsRepository {
   constructor(private db: SQLite.SQLiteDatabase) {}
 
   async get<K extends keyof UserSettings>(key: K): Promise<UserSettings[K]> {
+    if (key === 'adsEnabled') return true as UserSettings[K];
     const row = await this.db.getFirstAsync<{ value: string }>(
       'SELECT value FROM user_settings WHERE key = ?',
       [camelToSnake(key)],
@@ -36,6 +37,7 @@ export class SettingsRepository {
   }
 
   async set<K extends keyof UserSettings>(key: K, value: UserSettings[K]): Promise<void> {
+    if (key === 'adsEnabled') return;
     const serialized = typeof value === 'string' ? JSON.stringify(value) : JSON.stringify(value);
     await this.db.runAsync(
       'INSERT OR REPLACE INTO user_settings (key, value) VALUES (?, ?)',

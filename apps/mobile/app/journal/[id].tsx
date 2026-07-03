@@ -15,7 +15,7 @@ import { spacing } from '../../src/theme/spacing';
 
 export default function JournalDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { t } = useTranslation(['checkin', 'common']);
+  const { t } = useTranslation(['checkin', 'common', 'history']);
   const { colors } = useTheme();
   const { repos } = useApp();
   const [entry, setEntry] = useState<JournalEntry | null>(null);
@@ -41,6 +41,23 @@ export default function JournalDetailScreen() {
     setEditing(false);
     const updated = await repos.journal.getById(entry.id);
     if (updated) setEntry(updated);
+  };
+
+  const confirmDelete = () => {
+    if (!repos || !entry) return;
+    Alert.alert(t('history:deleteTitle'), t('history:deleteConfirm'), [
+      { text: t('common:cancel'), style: 'cancel' },
+      {
+        text: t('common:delete'),
+        style: 'destructive',
+        onPress: () => {
+          void (async () => {
+            await repos.journal.delete(entry.id);
+            router.back();
+          })();
+        },
+      },
+    ]);
   };
 
   if (!entry) {
@@ -71,6 +88,7 @@ export default function JournalDetailScreen() {
               {entry.tags.map((tag) => t(`checkin:tags.${tag}`)).join(' · ')}
             </ThemedText>
             {canEdit ? <Button title={t('common:edit')} onPress={() => setEditing(true)} variant="secondary" /> : null}
+            <Button title={t('common:delete')} onPress={confirmDelete} variant="danger" />
           </>
         )}
       </ScrollView>

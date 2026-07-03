@@ -24,7 +24,7 @@
       [
         "react-native-google-mobile-ads",
         {
-          "androidAppId": "ca-app-pub-3940256099942544~3347511713",
+          "androidAppId": "ca-app-pub-3308691980126937~2585214464",
           "iosAppId": "ca-app-pub-3940256099942544~1458002511"
         }
       ]
@@ -35,7 +35,9 @@
         "RECORD_AUDIO",
         "USE_BIOMETRIC",
         "USE_FINGERPRINT",
-        "POST_NOTIFICATIONS"
+        "POST_NOTIFICATIONS",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS"
       ]
     },
     "newArchEnabled": true,
@@ -47,9 +49,11 @@
       }
     },
     "extra": {
+      "router": {},
       "eas": {
-        "projectId": "mindmirror-beta-local"
+        "projectId": "2b6c2c88-9719-4f8d-8d24-26771176ef4f"
       }
-    }
+    },
+    "owner": "rogeriodms"
   }
 }

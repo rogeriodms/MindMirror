@@ -1,6 +1,6 @@
-/** AdMob test unit IDs — replace in production via env */
+/** AdMob production banner (Android). iOS still uses test ID until App Store setup. */
 export const ADMOB_BANNER_ANDROID =
-  process.env.EXPO_PUBLIC_ADMOB_BANNER_ANDROID ?? 'ca-app-pub-3940256099942544/6300978111';
+  process.env.EXPO_PUBLIC_ADMOB_BANNER_ANDROID ?? 'ca-app-pub-3308691980126937/6246686815';
 export const ADMOB_BANNER_IOS =
   process.env.EXPO_PUBLIC_ADMOB_BANNER_IOS ?? 'ca-app-pub-3940256099942544/2934735716';
 

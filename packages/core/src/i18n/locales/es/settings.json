@@ -25,23 +25,30 @@
   },
   "ads": {
     "title": "Privacidad de anuncios",
-    "description": "Los anuncios aparecen solo en pantallas principales. Nunca durante check-ins, diario o momentos de crisis.",
-    "enabled": "Mostrar anuncios",
+    "description": "Los anuncios aparecen en las pantallas principales. Nunca durante check-ins, diario o momentos de crisis.",
     "personalized": "Anuncios personalizados"
   },
   "ai": {
     "title": "Inteligencia artificial",
-    "description": "El análisis del diario se ejecuta en el dispositivo. Descarga los modelos en el dev client Android para LLM, embeddings y voz.",
+    "description": "El análisis del diario se ejecuta en el dispositivo. Los modelos se descargan en segundo plano al abrir la app.",
     "active": "Activa",
     "modelImported": "importado",
     "modelMissing": "no importado",
     "modelsTitle": "Modelos locales",
-    "download": "Descargar",
     "downloading": "Descargando… {{percent}}%",
+    "retry": "Reintentar",
     "llm": "LLM (análisis)",
     "embedding": "Embeddings (memoria)",
     "whisper": "Whisper (voz)",
-    "devClientHint": "Los modelos nativos requieren dev client Android (no funciona en Expo Go)."
+    "autoDownloadHint": "La descarga ocurre automáticamente en segundo plano en el dev client Android (no funciona en Expo Go).",
+    "state": {
+      "idle": "en espera",
+      "pending": "en cola",
+      "downloading": "descargando",
+      "ready": "listo",
+      "unavailable": "no disponible en este build",
+      "failed": "falló — toca para reintentar"
+    }
   },
   "data": {
     "title": "Datos",

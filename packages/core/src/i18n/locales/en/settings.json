@@ -25,23 +25,30 @@
   },
   "ads": {
     "title": "Ad privacy",
-    "description": "Ads appear only on main screens. Never during check-ins, journal, or crisis moments.",
-    "enabled": "Show ads",
+    "description": "Ads appear on main screens. Never during check-ins, journal, or crisis moments.",
     "personalized": "Personalized ads"
   },
   "ai": {
     "title": "Artificial intelligence",
-    "description": "Journal analysis runs on device. Download models below on Android dev client for LLM, embeddings and voice.",
+    "description": "Journal analysis runs on device. Models download in the background as soon as the app opens.",
     "active": "Active",
     "modelImported": "imported",
     "modelMissing": "not imported",
     "modelsTitle": "Local models",
-    "download": "Download",
     "downloading": "Downloading… {{percent}}%",
+    "retry": "Retry",
     "llm": "LLM (analysis)",
     "embedding": "Embeddings (memory)",
     "whisper": "Whisper (voice)",
-    "devClientHint": "Native models require Android dev client (not available in Expo Go)."
+    "autoDownloadHint": "Downloads happen automatically in the background on the Android dev client (not available in Expo Go).",
+    "state": {
+      "idle": "waiting",
+      "pending": "queued",
+      "downloading": "downloading",
+      "ready": "ready",
+      "unavailable": "unavailable in this build",
+      "failed": "failed — tap to retry"
+    }
   },
   "data": {
     "title": "Data",

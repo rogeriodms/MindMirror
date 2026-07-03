@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { Platform, View, StyleSheet } from 'react-native';
 import { usePathname } from 'expo-router';
 import { ADMOB_BANNER_ANDROID, ADMOB_BANNER_IOS, isAdAllowedRoute } from './ad-config';
-import { useAdsEnabled } from './useAdsEnabled';
 import { useTheme } from '../theme';
 import { spacing } from '../theme/spacing';
 
@@ -33,7 +32,6 @@ export async function initializeAds(): Promise<void> {
 
 export function AdBannerSlot() {
   const pathname = usePathname();
-  const adsEnabled = useAdsEnabled();
   const { colors } = useTheme();
   const [ready, setReady] = useState(false);
 
@@ -42,7 +40,7 @@ export function AdBannerSlot() {
   }, []);
 
   const mod = loadAdsModule();
-  if (!adsEnabled || !isAdAllowedRoute(pathname) || !ready || !mod?.BannerAd) return null;
+  if (!isAdAllowedRoute(pathname) || !ready || !mod?.BannerAd) return null;
 
   const { BannerAd, BannerAdSize } = mod;
   const unitId = Platform.OS === 'ios' ? ADMOB_BANNER_IOS : ADMOB_BANNER_ANDROID;

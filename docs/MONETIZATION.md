@@ -42,10 +42,12 @@ npm run dev:client
 ## Privacidade
 
 - Toggle em Configurações → Privacidade de anúncios
-- `ads_enabled` — mostrar/ocultar banners
 - `ads_personalized` — anúncios personalizados (desligado por padrão)
+- Anúncios **não podem ser desativados** (sustentam o app gratuito)
 
 Revise as [políticas AdMob para apps de saúde](https://support.google.com/admob/answer/9997589) antes de publicar.
+
+Publicação: ver [`PLAY-STORE-RELEASE.md`](./PLAY-STORE-RELEASE.md) e [`PRIVACY-POLICY.md`](./PRIVACY-POLICY.md).
 
 ## Arquivos
 

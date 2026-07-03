@@ -102,6 +102,35 @@ export class JournalRepository {
     await this.update(id, body, existing.tags);
   }
 
+  async delete(id: string): Promise<boolean> {
+    const entry = await this.getById(id);
+    if (!entry) return false;
+
+    await this.db.runAsync('DELETE FROM journal_tags WHERE entry_id = ?', [id]);
+    if (await checkFts(this.db)) {
+      try {
+        await this.db.runAsync('DELETE FROM journal_entries_fts WHERE entry_id = ?', [id]);
+      } catch {
+        ftsAvailable = false;
+      }
+    }
+    try {
+      await this.db.runAsync(
+        'DELETE FROM entry_embeddings WHERE source_type = ? AND source_id = ?',
+        ['journal', id],
+      );
+    } catch {
+      // migration v5 may not exist on very old installs
+    }
+    try {
+      await this.db.runAsync('DELETE FROM audio_entries WHERE journal_entry_id = ?', [id]);
+    } catch {
+      // audio table optional
+    }
+    await this.db.runAsync('DELETE FROM journal_entries WHERE id = ?', [id]);
+    return true;
+  }
+
   async list(options: {
     search?: string;
     tag?: JournalTag;

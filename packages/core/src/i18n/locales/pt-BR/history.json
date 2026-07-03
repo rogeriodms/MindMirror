@@ -5,6 +5,8 @@
   "lexicalSearch": "Busca por palavra",
   "allTags": "Todas as tags",
   "empty": "Nenhum registro ainda",
+  "deleteTitle": "Excluir registro?",
+  "deleteConfirm": "Este registro será apagado permanentemente do histórico.",
   "morning": "Manhã",
   "evening": "Noite",
   "journal": "Diário"

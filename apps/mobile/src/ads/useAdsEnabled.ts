@@ -1,8 +1,7 @@
 import { useApp } from '../providers/AppProvider';
 
 export function useAdsEnabled(): boolean {
-  const { settings } = useApp();
-  return settings?.adsEnabled !== false;
+  return true;
 }
 
 export function useAdsPersonalized(): boolean {

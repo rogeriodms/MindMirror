@@ -5,6 +5,8 @@
   "lexicalSearch": "Keyword search",
   "allTags": "All tags",
   "empty": "No entries yet",
+  "deleteTitle": "Delete entry?",
+  "deleteConfirm": "This entry will be permanently removed from your history.",
   "morning": "Morning",
   "evening": "Evening",
   "journal": "Journal"

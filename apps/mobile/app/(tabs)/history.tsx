@@ -1,7 +1,8 @@
 import { useState, useCallback, useEffect } from 'react';
-import { ScrollView, StyleSheet, Pressable, FlatList } from 'react-native';
+import { ScrollView, StyleSheet, Pressable, FlatList, Alert, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
+import { Ionicons } from '@expo/vector-icons';
 import type { JournalTag } from '@mindmirror/core';
 import { Screen } from '../../src/components/Screen';
 import { Input } from '../../src/components/Input';
@@ -12,6 +13,7 @@ import { ThemedText } from '../../src/components/ThemedText';
 import { useApp } from '../../src/providers/AppProvider';
 import type { JournalListItem } from '../../src/repositories/journal-repository';
 import { semanticSearchJournal } from '../../src/ai/semantic-search';
+import { useTheme } from '../../src/theme';
 import { spacing } from '../../src/theme/spacing';
 
 const TAGS: (JournalTag | 'all')[] = [
@@ -19,7 +21,8 @@ const TAGS: (JournalTag | 'all')[] = [
 ];
 
 export default function HistoryScreen() {
-  const { t } = useTranslation(['history', 'checkin']);
+  const { t } = useTranslation(['history', 'checkin', 'common']);
+  const { colors } = useTheme();
   const { repos } = useApp();
   const [search, setSearch] = useState('');
   const [tag, setTag] = useState<JournalTag | 'all'>('all');
@@ -49,6 +52,23 @@ export default function HistoryScreen() {
     const timer = setTimeout(() => { void load(); }, 300);
     return () => clearTimeout(timer);
   }, [search, load]);
+
+  const confirmDelete = (item: JournalListItem) => {
+    Alert.alert(t('history:deleteTitle'), t('history:deleteConfirm'), [
+      { text: t('common:cancel'), style: 'cancel' },
+      {
+        text: t('common:delete'),
+        style: 'destructive',
+        onPress: () => {
+          void (async () => {
+            if (!repos) return;
+            await repos.journal.delete(item.id);
+            setItems((prev) => prev.filter((entry) => entry.id !== item.id));
+          })();
+        },
+      },
+    ]);
+  };
 
   return (
     <Screen title={t('history:title')} showAds>
@@ -85,12 +105,20 @@ export default function HistoryScreen() {
         keyExtractor={(item) => item.id}
         ListEmptyComponent={<EmptyState title={t('history:empty')} />}
         renderItem={({ item }) => (
-          <Pressable onPress={() => router.push(`/journal/${item.id}`)}>
-            <Card style={styles.item}>
+          <Card style={styles.item}>
+            <Pressable style={styles.itemContent} onPress={() => router.push(`/journal/${item.id}`)}>
               <ThemedText variant="small" muted>{item.date}</ThemedText>
               <ThemedText variant="body" numberOfLines={2}>{item.preview}</ThemedText>
-            </Card>
-          </Pressable>
+            </Pressable>
+            <Pressable
+              onPress={() => confirmDelete(item)}
+              style={styles.deleteBtn}
+              accessibilityLabel={t('common:delete')}
+              hitSlop={8}
+            >
+              <Ionicons name="trash-outline" size={22} color={colors.danger} />
+            </Pressable>
+          </Card>
         )}
       />
     </Screen>
@@ -101,5 +129,12 @@ const styles = StyleSheet.create({
   modeRow: { maxHeight: 44, marginBottom: spacing.xs },
   tags: { maxHeight: 44, marginVertical: spacing.sm },
   tagsContent: { gap: spacing.sm },
-  item: { marginBottom: spacing.sm },
+  item: {
+    marginBottom: spacing.sm,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  itemContent: { flex: 1, gap: spacing.xs },
+  deleteBtn: { padding: spacing.xs },
 });

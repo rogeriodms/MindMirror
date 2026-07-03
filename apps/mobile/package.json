@@ -12,7 +12,13 @@
     "test": "vitest run",
     "lint": "npm run typecheck",
     "build:dev:android": "eas build --profile development --platform android",
-    "build:preview:android": "eas build --profile preview --platform android"
+    "build:preview:android": "eas build --profile preview --platform android",
+    "build:internal:android": "eas build --profile internal --platform android",
+    "build:production:android": "eas build --profile production --platform android",
+    "submit:internal:android": "eas submit --platform android --profile internal",
+    "submit:production:android": "eas submit --platform android --profile production",
+    "android": "expo run:android",
+    "ios": "expo run:ios"
   },
   "dependencies": {
     "@mindmirror/core": "file:../../packages/core",
@@ -35,7 +41,7 @@
     "react": "19.1.0",
     "react-i18next": "^15.4.0",
     "react-native": "0.81.5",
-    "react-native-google-mobile-ads": "^16.4.0",
+    "react-native-google-mobile-ads": "16.0.0",
     "react-native-safe-area-context": "~5.6.0",
     "react-native-screens": "~4.16.0",
     "react-native-svg": "15.12.1",
@@ -45,6 +51,7 @@
   "devDependencies": {
     "@expo/ngrok": "^4.1.3",
     "@types/react": "~19.1.10",
+    "eas-cli": "^16.3.2",
     "typescript": "^5.7.2",
     "vitest": "^2.1.8"
   }

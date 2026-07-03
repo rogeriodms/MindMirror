@@ -15,11 +15,11 @@ import { rescheduleNotifications, cancelAllReminders } from '../../src/notificat
 import { exportAllData } from '../../src/features/export-data';
 import { createAiProvider } from '../../src/ai/analysis-queue';
 import {
-  downloadModel,
   getAllModelStatuses,
   MODEL_CATALOG,
   type ModelKind,
 } from '../../src/ai/model-manager';
+import { modelDownloader, type DownloaderSnapshot } from '../../src/ai/model-downloader';
 import { wipeAllData, clearDatabaseCache } from '../../src/db/database';
 import { clearRepositoryCache } from '../../src/repositories';
 import { clearPin } from '../../src/security/pin-storage';
@@ -40,15 +40,12 @@ export default function SettingsScreen() {
   const [exportInsights, setExportInsights] = useState(true);
   const [redactExport, setRedactExport] = useState(false);
   const [aiStatus, setAiStatus] = useState<string>('');
-  const [modelStatuses, setModelStatuses] = useState<Awaited<ReturnType<typeof getAllModelStatuses>>>([]);
-  const [downloadProgress, setDownloadProgress] = useState<Partial<Record<ModelKind, number>>>({});
-  const [downloading, setDownloading] = useState<ModelKind | null>(null);
+  const [download, setDownload] = useState<DownloaderSnapshot>(modelDownloader.getSnapshot());
 
   const refreshAiStatus = useCallback(async () => {
     const provider = createAiProvider();
     const status = await provider.getStatus();
     const statuses = await getAllModelStatuses();
-    setModelStatuses(statuses);
     const readyCount = statuses.filter((s) => s.ready).length;
     setAiStatus(
       `${t('settings:ai.active')} · ${status.modelName ?? '—'} · ${readyCount}/3 ${t('settings:ai.modelImported')}`,
@@ -57,6 +54,14 @@ export default function SettingsScreen() {
 
   useEffect(() => {
     void refreshAiStatus();
+  }, [refreshAiStatus]);
+
+  useEffect(() => {
+    const unsubscribe = modelDownloader.subscribe((snapshot) => {
+      setDownload(snapshot);
+      if (!snapshot.active) void refreshAiStatus();
+    });
+    return unsubscribe;
   }, [refreshAiStatus]);
 
   if (!settings || !repos) return null;
@@ -96,17 +101,8 @@ export default function SettingsScreen() {
     if (!ok) Alert.alert(t('settings:data.exportFailed'));
   };
 
-  const handleDownload = async (kind: ModelKind) => {
-    setDownloading(kind);
-    try {
-      await downloadModel(kind, (p) => setDownloadProgress((prev) => ({ ...prev, [kind]: p })));
-      await refreshAiStatus();
-    } catch {
-      Alert.alert(t('settings:ai.modelsTitle'), `Download failed: ${kind}`);
-    } finally {
-      setDownloading(null);
-      setDownloadProgress((prev) => ({ ...prev, [kind]: undefined }));
-    }
+  const handleRetry = (kind: ModelKind) => {
+    void modelDownloader.retry(kind);
   };
 
   const deleteAll = () => {
@@ -183,15 +179,6 @@ export default function SettingsScreen() {
 
         <Section title={t('settings:ads.title')}>
           <ThemedText variant="caption" muted>{t('settings:ads.description')}</ThemedText>
-          <Row label={t('settings:ads.enabled')}>
-            <Switch
-              value={settings.adsEnabled}
-              onValueChange={async (v) => {
-                await repos.settings.set('adsEnabled', v);
-                await refreshSettings();
-              }}
-            />
-          </Row>
           <Row label={t('settings:ads.personalized')}>
             <Switch
               value={settings.adsPersonalized}
@@ -206,28 +193,28 @@ export default function SettingsScreen() {
         <Section title={t('settings:ai.title')}>
           <ThemedText variant="caption" muted>{t('settings:ai.description')}</ThemedText>
           <ThemedText variant="body">{aiStatus}</ThemedText>
-          <ThemedText variant="caption" muted>{t('settings:ai.devClientHint')}</ThemedText>
+          <ThemedText variant="caption" muted>{t('settings:ai.autoDownloadHint')}</ThemedText>
           <ThemedText variant="small" style={styles.modelsTitle}>{t('settings:ai.modelsTitle')}</ThemedText>
           {MODEL_KINDS.map((kind) => {
-            const status = modelStatuses.find((s) => s.kind === kind);
-            const progress = downloadProgress[kind];
+            const model = download.models[kind];
+            const statusLabel = t(`settings:ai.state.${model.state}`);
+            const showRetry = model.state === 'failed';
             return (
               <View key={kind} style={styles.modelRow}>
                 <ThemedText variant="body">{modelLabel(kind)}</ThemedText>
                 <ThemedText variant="caption" muted>
                   {MODEL_CATALOG[kind].expectedSizeMb} MB ·{' '}
-                  {status?.ready ? t('settings:ai.modelImported') : t('settings:ai.modelMissing')}
+                  {model.state === 'downloading'
+                    ? t('settings:ai.downloading', { percent: Math.round(model.progress * 100) })
+                    : statusLabel}
                 </ThemedText>
-                <Button
-                  title={
-                    downloading === kind && progress !== undefined
-                      ? t('settings:ai.downloading', { percent: Math.round(progress * 100) })
-                      : t('settings:ai.download')
-                  }
-                  onPress={() => void handleDownload(kind)}
-                  variant="secondary"
-                  disabled={downloading !== null}
-                />
+                {showRetry && (
+                  <Button
+                    title={t('settings:ai.retry')}
+                    onPress={() => handleRetry(kind)}
+                    variant="secondary"
+                  />
+                )}
               </View>
             );
           })}

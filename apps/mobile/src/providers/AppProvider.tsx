@@ -8,6 +8,7 @@ import { transcriptionQueue } from '../ai/transcription-queue';
 import { embeddingQueue } from '../ai/embedding-queue';
 import { longitudinalQueue } from '../ai/longitudinal-queue';
 import { resolveTranscriber } from '../ai/transcriber';
+import { modelDownloader } from '../ai/model-downloader';
 import { initializeAds } from '../ads/AdBannerSlot';
 
 interface AppContextValue {
@@ -62,6 +63,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
         void longitudinalQueue.maybeRunDaily(locale.locale);
       }
       setReady(true);
+      // Fetch on-device AI models in the background. No-op in Expo Go and
+      // never throws, so it can't block or crash the app.
+      void modelDownloader.ensureAllModels();
     })();
   }, []);
 

@@ -28,6 +28,15 @@ describe('repository integration (mock sqlite)', () => {
     expect(list.length).toBeGreaterThanOrEqual(1);
   });
 
+  it('deletes journal entries', async () => {
+    const repo = new JournalRepository(db as never);
+    const entry = await repo.create('2026-07-02', 'morning', 'Registro para apagar', ['health']);
+    expect(await repo.delete(entry.id)).toBe(true);
+    expect(await repo.getById(entry.id)).toBeNull();
+    const list = await repo.list();
+    expect(list.find((item) => item.id === entry.id)).toBeUndefined();
+  });
+
   it('upserts daily entries by date and period', async () => {
     const repo = new DailyEntryRepository(db as never);
     await repo.upsert('2026-07-01', 'morning', {

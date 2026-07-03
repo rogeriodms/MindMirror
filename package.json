@@ -23,6 +23,8 @@
     "dev": "npm run build && npm run dev -w @mindmirror/mobile",
     "dev:tunnel": "npm run build && npm run dev:tunnel -w @mindmirror/mobile",
     "build:dev:android": "npm run build:dev:android -w @mindmirror/mobile",
-    "build:preview:android": "npm run build:preview:android -w @mindmirror/mobile"
+    "build:preview:android": "npm run build:preview:android -w @mindmirror/mobile",
+    "build:internal:android": "npm run build -w @mindmirror/core && npm run build:internal:android -w @mindmirror/mobile",
+    "build:production:android": "npm run build -w @mindmirror/core && npm run build:production:android -w @mindmirror/mobile"
   }
 }
