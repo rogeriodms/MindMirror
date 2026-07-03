@@ -12,6 +12,8 @@ import { InsightsRepository } from '../repositories/insights-repository';
 import { SummariesRepository } from '../repositories/summaries-repository';
 import { HealthSnapshotsRepository } from '../repositories/health-snapshots-repository';
 import { AudioRepository } from '../repositories/audio-repository';
+import { EmbeddingsRepository } from '../repositories/embeddings-repository';
+import { MemoriesRepository } from '../repositories/memories-repository';
 import { importMindMirrorData } from '../features/import-data';
 import { AnalysisQueue } from '../ai/analysis-queue';
 import type { AiModelStatus, LocalAiProvider } from '../ai/local-ai-provider';
@@ -33,6 +35,8 @@ async function createRepos(): Promise<Repositories> {
     summaries: new SummariesRepository(db as never),
     healthSnapshots: new HealthSnapshotsRepository(db as never),
     audio: new AudioRepository(db as never),
+    embeddings: new EmbeddingsRepository(db as never),
+    memories: new MemoriesRepository(db as never),
   };
 }
 
@@ -138,7 +142,11 @@ describe('transcription plumbing', () => {
     queue.setRepositories(repos);
     const transcriber: Transcriber = {
       isReady: async () => true,
-      transcribe: async () => ({ transcript: 'Transcrição local simulada', confidence: 0.9 }),
+      transcribe: async (_path, _locale, durationSeconds) => ({
+        transcript: 'Transcrição local simulada',
+        confidence: 0.9,
+        language: 'pt-BR',
+      }),
     };
     queue.setTranscriber(transcriber);
 
@@ -160,8 +168,8 @@ describe('analysis insight safety', () => {
     const provider: LocalAiProvider = {
       isReady: async () => false,
       getStatus: async (): Promise<AiModelStatus> => ({
-        mode: 'on_device',
-        ready: false,
+        mode: 'reflective',
+        ready: true,
         modelName: 'test',
         diskSpaceMb: null,
         version: null,
@@ -183,8 +191,8 @@ describe('analysis insight safety', () => {
     await completed;
 
     const insights = await repos.insights.listRecent(10);
-    expect(insights[0].confidence).toBe(0.4);
-    expect(insights[0].evidence[0].excerpt).toBe('[redacted]');
+    expect(insights[0].confidence).toBe(0.55);
+    expect(insights[0].evidence[0].excerpt).not.toBe('[redacted]');
     expect(insights[0].content.length).toBeGreaterThan(0);
   });
 });

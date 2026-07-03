@@ -37,7 +37,9 @@ Para beta instalável, ver também [BETA-BUILD.md](BETA-BUILD.md) e preencher [D
 - [ ] Exportação JSON seletiva
 - [ ] Apagar todos os dados reinicia onboarding
 - [ ] Bloqueio por biometria/PIN
-- [ ] Insight mock após salvar diário
+- [ ] Insight reflexivo/LLM após salvar diário
+- [ ] Busca semântica no histórico (dev client + modelo embedding)
+- [ ] Insight longitudinal no dashboard
 - [ ] Detalhe de check-in manhã/noite
 
 ## Permissões
@@ -55,7 +57,7 @@ Para beta instalável, ver também [BETA-BUILD.md](BETA-BUILD.md) e preencher [D
 
 ## Bugs conhecidos / limitações
 
-- IA `on_device` usa fallback mock até integração llama.cpp
-- Transcrição de voz ainda não implementada (placeholder)
+- Expo Go: IA reflexiva + transcrição simulada (sem `llama.rn` / `whisper.rn`)
+- Dev client Android: baixar 3 modelos em Configurações → IA (LLM, embedding, Whisper)
 - Health Connect / HealthKit ainda em modo mock
 - SQLCipher adiado — ver `docs/SQLCIPHER-DECISION.md`

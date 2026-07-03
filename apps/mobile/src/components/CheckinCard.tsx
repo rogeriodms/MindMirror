@@ -1,6 +1,8 @@
-import { Pressable, Text, StyleSheet, View } from 'react-native';
-import { colors } from '../theme/colors';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { useTheme, cardShadow } from '../theme';
 import { spacing } from '../theme/spacing';
+import { radii } from '../theme/radii';
+import { ThemedText } from './ThemedText';
 
 interface CheckinCardProps {
   title: string;
@@ -17,16 +19,30 @@ export function CheckinCard({
   doneLabel,
   pendingLabel,
   onPress,
-  accent = colors.primary,
+  accent,
 }: CheckinCardProps) {
+  const { colors } = useTheme();
+  const accentColor = accent ?? colors.primary;
+
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
-      <View style={[styles.accent, { backgroundColor: accent }]} />
+    <Pressable
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.card,
+        cardShadow(),
+        {
+          backgroundColor: colors.surface,
+          borderColor: colors.border,
+          opacity: pressed ? 0.9 : 1,
+        },
+      ]}
+    >
+      <View style={[styles.accent, { backgroundColor: accentColor }]} />
       <View style={styles.content}>
-        <Text style={styles.title}>{title}</Text>
-        <Text style={[styles.status, done ? styles.done : styles.pending]}>
+        <ThemedText variant="subtitle">{title}</ThemedText>
+        <ThemedText variant="caption" style={{ color: done ? colors.success : colors.textMuted }}>
           {done ? doneLabel : pendingLabel}
-        </Text>
+        </ThemedText>
       </View>
     </Pressable>
   );
@@ -35,17 +51,10 @@ export function CheckinCard({
 const styles = StyleSheet.create({
   card: {
     flexDirection: 'row',
-    backgroundColor: colors.surface,
-    borderRadius: 14,
+    borderRadius: radii.lg,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: colors.border,
   },
-  pressed: { opacity: 0.9 },
   accent: { width: 4 },
   content: { flex: 1, padding: spacing.md, gap: spacing.xs },
-  title: { color: colors.text, fontSize: 17, fontWeight: '600' },
-  status: { fontSize: 14 },
-  done: { color: colors.success },
-  pending: { color: colors.textMuted },
 });

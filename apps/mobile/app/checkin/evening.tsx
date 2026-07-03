@@ -1,14 +1,17 @@
 import { useEffect, useState } from 'react';
-import { ScrollView, TextInput, View, Text, Pressable, StyleSheet } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import type { GoalStatus, EveningContent } from '@mindmirror/core';
 import { Screen } from '../../src/components/Screen';
+import { Input } from '../../src/components/Input';
+import { Chip } from '../../src/components/Chip';
+import { ThemedText } from '../../src/components/ThemedText';
 import { ScaleSlider } from '../../src/components/ScaleSlider';
 import { WizardSteps } from '../../src/components/WizardSteps';
 import { useApp } from '../../src/providers/AppProvider';
+import { useConfirmBack } from '../../src/navigation/useConfirmBack';
 import { todayDateString } from '../../src/utils/date';
-import { colors } from '../../src/theme/colors';
 import { spacing } from '../../src/theme/spacing';
 
 const GOAL_STATUSES: GoalStatus[] = ['done', 'partial', 'not_done'];
@@ -28,6 +31,21 @@ export default function EveningCheckinScreen() {
   const [learned, setLearned] = useState('');
   const [improveTomorrow, setImproveTomorrow] = useState('');
   const [goalStatus, setGoalStatus] = useState<GoalStatus>('done');
+
+  const hasData =
+    dayRating !== 5 ||
+    mood !== 5 ||
+    anxiety !== 5 ||
+    stress !== 5 ||
+    energy !== 5 ||
+    biggestWin.trim().length > 0 ||
+    biggestMistake.trim().length > 0 ||
+    learned.trim().length > 0 ||
+    improveTomorrow.trim().length > 0 ||
+    goalStatus !== 'done';
+
+  const confirmBack = useConfirmBack(hasData);
+  const handleBack = step > 0 ? () => setStep(step - 1) : confirmBack;
 
   useEffect(() => {
     if (!repos) return;
@@ -79,7 +97,7 @@ export default function EveningCheckinScreen() {
   };
 
   return (
-    <Screen title={t('checkin:evening.title')}>
+    <Screen title={t('checkin:evening.title')} showBack onBack={handleBack}>
       <ScrollView contentContainerStyle={styles.scroll}>
         <WizardSteps
           step={step}
@@ -99,22 +117,25 @@ export default function EveningCheckinScreen() {
           ) : null}
           {step === 1 ? (
             <>
-              <TextInput style={styles.input} placeholder={t('checkin:evening.biggestWin')} placeholderTextColor={colors.textMuted} value={biggestWin} onChangeText={setBiggestWin} />
-              <TextInput style={styles.input} placeholder={t('checkin:evening.biggestMistake')} placeholderTextColor={colors.textMuted} value={biggestMistake} onChangeText={setBiggestMistake} />
-              <TextInput style={styles.input} placeholder={t('checkin:evening.learned')} placeholderTextColor={colors.textMuted} value={learned} onChangeText={setLearned} />
+              <Input placeholder={t('checkin:evening.biggestWin')} value={biggestWin} onChangeText={setBiggestWin} />
+              <Input placeholder={t('checkin:evening.biggestMistake')} value={biggestMistake} onChangeText={setBiggestMistake} />
+              <Input placeholder={t('checkin:evening.learned')} value={learned} onChangeText={setLearned} />
             </>
           ) : null}
           {step === 2 ? (
             <>
-              <Text style={styles.label}>{t('checkin:evening.goalStatus')}</Text>
-              <View style={styles.row}>
+              <ThemedText variant="label" muted>{t('checkin:evening.goalStatus')}</ThemedText>
+              <View style={styles.chipRow}>
                 {GOAL_STATUSES.map((s) => (
-                  <Pressable key={s} onPress={() => setGoalStatus(s)} style={[styles.chip, goalStatus === s && styles.chipActive]}>
-                    <Text style={styles.chipText}>{t(`checkin:goalStatus.${s}`)}</Text>
-                  </Pressable>
+                  <Chip
+                    key={s}
+                    label={t(`checkin:goalStatus.${s}`)}
+                    selected={goalStatus === s}
+                    onPress={() => setGoalStatus(s)}
+                  />
                 ))}
               </View>
-              <TextInput style={styles.input} placeholder={t('checkin:evening.improveTomorrow')} placeholderTextColor={colors.textMuted} value={improveTomorrow} onChangeText={setImproveTomorrow} />
+              <Input placeholder={t('checkin:evening.improveTomorrow')} value={improveTomorrow} onChangeText={setImproveTomorrow} />
             </>
           ) : null}
         </WizardSteps>
@@ -125,17 +146,5 @@ export default function EveningCheckinScreen() {
 
 const styles = StyleSheet.create({
   scroll: { flexGrow: 1, paddingBottom: spacing.xl },
-  input: {
-    backgroundColor: colors.surface,
-    borderRadius: 10,
-    padding: spacing.md,
-    color: colors.text,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  label: { color: colors.textMuted },
-  row: { flexDirection: 'row', gap: spacing.sm, flexWrap: 'wrap' },
-  chip: { paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderRadius: 16, backgroundColor: colors.surfaceElevated },
-  chipActive: { backgroundColor: colors.primary },
-  chipText: { color: colors.text, fontSize: 13 },
+  chipRow: { flexDirection: 'row', gap: spacing.sm, flexWrap: 'wrap' },
 });

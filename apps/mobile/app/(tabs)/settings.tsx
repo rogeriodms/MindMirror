@@ -1,26 +1,37 @@
 import { router } from 'expo-router';
-import { useState, useEffect } from 'react';
-import { ScrollView, Text, Switch, View, Pressable, StyleSheet, Alert } from 'react-native';
+import { useState, useEffect, useCallback } from 'react';
+import { ScrollView, Switch, Alert, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { SUPPORTED_LOCALES } from '@mindmirror/core';
 import { Screen } from '../../src/components/Screen';
 import { Button } from '../../src/components/Button';
+import { Section, Row } from '../../src/components/Section';
+import { SelectableOption } from '../../src/components/SelectableOption';
+import { SegmentedControl } from '../../src/components/SegmentedControl';
+import { ThemedText } from '../../src/components/ThemedText';
 import { useApp } from '../../src/providers/AppProvider';
 import { changeLanguage } from '../../src/i18n';
 import { rescheduleNotifications, cancelAllReminders } from '../../src/notifications/reschedule';
 import { exportAllData } from '../../src/features/export-data';
 import { createAiProvider } from '../../src/ai/analysis-queue';
-import { getModelManifest, isModelReady } from '../../src/ai/model-manager';
+import {
+  downloadModel,
+  getAllModelStatuses,
+  MODEL_CATALOG,
+  type ModelKind,
+} from '../../src/ai/model-manager';
 import { wipeAllData, clearDatabaseCache } from '../../src/db/database';
 import { clearRepositoryCache } from '../../src/repositories';
 import { clearPin } from '../../src/security/pin-storage';
-import { colors } from '../../src/theme/colors';
+import { useTheme, type ThemeMode } from '../../src/theme';
 import { spacing } from '../../src/theme/spacing';
 
-const AI_MODES = ['mock', 'on_device', 'disabled'] as const;
+const THEME_MODES: ThemeMode[] = ['system', 'light', 'dark'];
+const MODEL_KINDS: ModelKind[] = ['llm', 'embedding', 'whisper'];
 
 export default function SettingsScreen() {
   const { t } = useTranslation(['settings', 'common']);
+  const { themeMode, setThemeMode } = useTheme();
   const { repos, settings, refreshSettings } = useApp();
   const [useDevice, setUseDevice] = useState(settings?.localeMode === 'device');
   const [locale, setLocale] = useState(settings?.locale ?? 'pt-BR');
@@ -29,19 +40,24 @@ export default function SettingsScreen() {
   const [exportInsights, setExportInsights] = useState(true);
   const [redactExport, setRedactExport] = useState(false);
   const [aiStatus, setAiStatus] = useState<string>('');
+  const [modelStatuses, setModelStatuses] = useState<Awaited<ReturnType<typeof getAllModelStatuses>>>([]);
+  const [downloadProgress, setDownloadProgress] = useState<Partial<Record<ModelKind, number>>>({});
+  const [downloading, setDownloading] = useState<ModelKind | null>(null);
+
+  const refreshAiStatus = useCallback(async () => {
+    const provider = createAiProvider();
+    const status = await provider.getStatus();
+    const statuses = await getAllModelStatuses();
+    setModelStatuses(statuses);
+    const readyCount = statuses.filter((s) => s.ready).length;
+    setAiStatus(
+      `${t('settings:ai.active')} · ${status.modelName ?? '—'} · ${readyCount}/3 ${t('settings:ai.modelImported')}`,
+    );
+  }, [t]);
 
   useEffect(() => {
-    if (!settings) return;
-    void (async () => {
-      const provider = createAiProvider(settings.aiMode);
-      const status = await provider.getStatus();
-      const manifest = await getModelManifest();
-      const modelReady = await isModelReady();
-      setAiStatus(
-        `${status.modelName ?? '—'} · ${modelReady ? 'imported' : 'missing'}${manifest ? ` · v${manifest.version}` : ''}`,
-      );
-    })();
-  }, [settings?.aiMode]);
+    void refreshAiStatus();
+  }, [refreshAiStatus]);
 
   if (!settings || !repos) return null;
 
@@ -64,6 +80,12 @@ export default function SettingsScreen() {
     await refreshSettings();
   };
 
+  const handleThemeChange = async (mode: ThemeMode) => {
+    await setThemeMode(mode);
+    await repos.settings.set('themeMode', mode);
+    await refreshSettings();
+  };
+
   const handleExport = async () => {
     const ok = await exportAllData(repos, {
       includeJournal: exportJournal,
@@ -72,6 +94,19 @@ export default function SettingsScreen() {
       redactSensitive: redactExport,
     });
     if (!ok) Alert.alert(t('settings:data.exportFailed'));
+  };
+
+  const handleDownload = async (kind: ModelKind) => {
+    setDownloading(kind);
+    try {
+      await downloadModel(kind, (p) => setDownloadProgress((prev) => ({ ...prev, [kind]: p })));
+      await refreshAiStatus();
+    } catch {
+      Alert.alert(t('settings:ai.modelsTitle'), `Download failed: ${kind}`);
+    } finally {
+      setDownloading(null);
+      setDownloadProgress((prev) => ({ ...prev, [kind]: undefined }));
+    }
   };
 
   const deleteAll = () => {
@@ -91,18 +126,38 @@ export default function SettingsScreen() {
     ]);
   };
 
+  const modelLabel = (kind: ModelKind) => {
+    if (kind === 'llm') return t('settings:ai.llm');
+    if (kind === 'embedding') return t('settings:ai.embedding');
+    return t('settings:ai.whisper');
+  };
+
   return (
-    <Screen title={t('settings:title')}>
+    <Screen title={t('settings:title')} showAds>
       <ScrollView contentContainerStyle={styles.scroll}>
+        <Section title={t('settings:appearance.title')}>
+          <SegmentedControl
+            options={THEME_MODES.map((mode) => ({
+              value: mode,
+              label: t(`settings:appearance.modes.${mode}`),
+            }))}
+            value={themeMode}
+            onChange={handleThemeChange}
+          />
+        </Section>
+
         <Section title={t('settings:language.title')}>
           <Row label={t('settings:language.useDevice')}>
             <Switch value={useDevice} onValueChange={setUseDevice} />
           </Row>
           {!useDevice &&
             SUPPORTED_LOCALES.map((item) => (
-              <Pressable key={item.code} onPress={() => setLocale(item.code)} style={[styles.locale, locale === item.code && styles.localeActive]}>
-                <Text style={styles.localeText}>{item.nativeName}</Text>
-              </Pressable>
+              <SelectableOption
+                key={item.code}
+                label={item.nativeName}
+                selected={locale === item.code}
+                onPress={() => setLocale(item.code)}
+              />
             ))}
           <Button title={t('common:save')} onPress={saveLanguage} variant="secondary" />
         </Section>
@@ -126,21 +181,56 @@ export default function SettingsScreen() {
           </Row>
         </Section>
 
-        <Section title={t('settings:ai.title')}>
-          <Text style={styles.hint}>{t('settings:ai.description')}</Text>
-          {AI_MODES.map((mode) => (
-            <Pressable
-              key={mode}
-              onPress={async () => {
-                await repos.settings.set('aiMode', mode);
+        <Section title={t('settings:ads.title')}>
+          <ThemedText variant="caption" muted>{t('settings:ads.description')}</ThemedText>
+          <Row label={t('settings:ads.enabled')}>
+            <Switch
+              value={settings.adsEnabled}
+              onValueChange={async (v) => {
+                await repos.settings.set('adsEnabled', v);
                 await refreshSettings();
               }}
-              style={[styles.locale, settings.aiMode === mode && styles.localeActive]}
-            >
-              <Text style={styles.localeText}>{t(`settings:ai.modes.${mode}`)}</Text>
-            </Pressable>
-          ))}
-          <Text style={styles.hint}>{aiStatus}</Text>
+            />
+          </Row>
+          <Row label={t('settings:ads.personalized')}>
+            <Switch
+              value={settings.adsPersonalized}
+              onValueChange={async (v) => {
+                await repos.settings.set('adsPersonalized', v);
+                await refreshSettings();
+              }}
+            />
+          </Row>
+        </Section>
+
+        <Section title={t('settings:ai.title')}>
+          <ThemedText variant="caption" muted>{t('settings:ai.description')}</ThemedText>
+          <ThemedText variant="body">{aiStatus}</ThemedText>
+          <ThemedText variant="caption" muted>{t('settings:ai.devClientHint')}</ThemedText>
+          <ThemedText variant="small" style={styles.modelsTitle}>{t('settings:ai.modelsTitle')}</ThemedText>
+          {MODEL_KINDS.map((kind) => {
+            const status = modelStatuses.find((s) => s.kind === kind);
+            const progress = downloadProgress[kind];
+            return (
+              <View key={kind} style={styles.modelRow}>
+                <ThemedText variant="body">{modelLabel(kind)}</ThemedText>
+                <ThemedText variant="caption" muted>
+                  {MODEL_CATALOG[kind].expectedSizeMb} MB ·{' '}
+                  {status?.ready ? t('settings:ai.modelImported') : t('settings:ai.modelMissing')}
+                </ThemedText>
+                <Button
+                  title={
+                    downloading === kind && progress !== undefined
+                      ? t('settings:ai.downloading', { percent: Math.round(progress * 100) })
+                      : t('settings:ai.download')
+                  }
+                  onPress={() => void handleDownload(kind)}
+                  variant="secondary"
+                  disabled={downloading !== null}
+                />
+              </View>
+            );
+          })}
         </Section>
 
         <Section title={t('settings:data.title')}>
@@ -160,39 +250,14 @@ export default function SettingsScreen() {
           <Button title={t('settings:data.deleteAll')} onPress={deleteAll} variant="danger" />
         </Section>
 
-        <Text style={styles.disclaimer}>{t('settings:about.disclaimer')}</Text>
+        <ThemedText variant="small" muted>{t('settings:about.disclaimer')}</ThemedText>
       </ScrollView>
     </Screen>
   );
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <View style={styles.section}>
-      <Text style={styles.sectionTitle}>{title}</Text>
-      {children}
-    </View>
-  );
-}
-
-function Row({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <View style={styles.row}>
-      <Text style={styles.rowLabel}>{label}</Text>
-      {children}
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   scroll: { gap: spacing.lg, paddingBottom: spacing.xl },
-  section: { gap: spacing.sm },
-  sectionTitle: { color: colors.text, fontWeight: '700', fontSize: 16 },
-  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  rowLabel: { color: colors.textMuted, flex: 1, marginRight: spacing.sm },
-  locale: { padding: spacing.md, borderRadius: 10, backgroundColor: colors.surface },
-  localeActive: { borderWidth: 1, borderColor: colors.primary },
-  localeText: { color: colors.text },
-  hint: { color: colors.textMuted, fontSize: 13, lineHeight: 18 },
-  disclaimer: { color: colors.textMuted, fontSize: 12, lineHeight: 18 },
+  modelsTitle: { marginTop: spacing.sm },
+  modelRow: { gap: spacing.xs, marginBottom: spacing.sm },
 });

@@ -15,16 +15,33 @@
     "title": "Security",
     "biometric": "Biometric/PIN lock"
   },
+  "appearance": {
+    "title": "Appearance",
+    "modes": {
+      "system": "System",
+      "light": "Light",
+      "dark": "Dark"
+    }
+  },
+  "ads": {
+    "title": "Ad privacy",
+    "description": "Ads appear only on main screens. Never during check-ins, journal, or crisis moments.",
+    "enabled": "Show ads",
+    "personalized": "Personalized ads"
+  },
   "ai": {
     "title": "Artificial intelligence",
-    "description": "Analysis runs on device. Experimental mode uses mock fallback until the local model is ready.",
-    "modes": {
-      "mock": "Mock (development)",
-      "on_device": "Experimental on-device",
-      "disabled": "Disabled"
-    },
-    "modelImported": "Model imported",
-    "modelMissing": "Model not imported"
+    "description": "Journal analysis runs on device. Download models below on Android dev client for LLM, embeddings and voice.",
+    "active": "Active",
+    "modelImported": "imported",
+    "modelMissing": "not imported",
+    "modelsTitle": "Local models",
+    "download": "Download",
+    "downloading": "Downloading… {{percent}}%",
+    "llm": "LLM (analysis)",
+    "embedding": "Embeddings (memory)",
+    "whisper": "Whisper (voice)",
+    "devClientHint": "Native models require Android dev client (not available in Expo Go)."
   },
   "data": {
     "title": "Data",

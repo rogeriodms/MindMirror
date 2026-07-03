@@ -19,6 +19,11 @@ const checks = [
   { name: 'transcriber interface', ok: () => existsSync(join(root, 'apps/mobile/src/ai/transcriber.ts')) },
   { name: 'audit triage script', ok: () => existsSync(join(root, 'scripts/audit-triage.mjs')) },
   { name: 'mobile .env.example', ok: () => existsSync(join(root, 'apps/mobile/.env.example')) },
+  { name: 'MONETIZATION.md', ok: () => existsSync(join(root, 'docs/MONETIZATION.md')) },
+  { name: 'ThemeProvider', ok: () => existsSync(join(root, 'apps/mobile/src/theme/ThemeProvider.tsx')) },
+  { name: 'AppHeader', ok: () => existsSync(join(root, 'apps/mobile/src/components/AppHeader.tsx')) },
+  { name: 'AdBannerSlot', ok: () => existsSync(join(root, 'apps/mobile/src/ads/AdBannerSlot.tsx')) },
+  { name: 'ad-config', ok: () => existsSync(join(root, 'apps/mobile/src/ads/ad-config.ts')) },
 ];
 
 let failed = 0;

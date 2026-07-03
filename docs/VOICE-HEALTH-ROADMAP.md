@@ -9,9 +9,15 @@
 - Entrada vinculada como `journal_entry` tipo `audio_transcript` (transcrição pendente)
 - Transcrição: Whisper.cpp em fase posterior
 
-### Dependências futuras
+### Transcrição (implementado — Android dev client)
+
+- `whisper.rn` + modelo `ggml-base-q5_1.bin` (download em Configurações)
+- `WhisperTranscriber` → `transcription-queue` → análise + embedding automáticos
+- Expo Go: `MockTranscriber` (mensagem informativa)
+
+### Dependências
 - `expo-av` para gravação
-- Módulo nativo whisper.cpp
+- `whisper.rn` (prebuild Android)
 
 ## Smartwatch / Saúde (Fase 9)
 

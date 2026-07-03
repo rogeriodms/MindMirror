@@ -16,5 +16,9 @@
   "scaleLabel": "{{value}}/10",
   "next": "Next",
   "stepOf": "Step {{current}} of {{total}}",
-  "error": "Something went wrong. Please try again."
+  "error": "Something went wrong. Please try again.",
+  "close": "Close",
+  "discardTitle": "Discard changes?",
+  "discardMessage": "You have unsaved content. Leave anyway?",
+  "discard": "Discard"
 }

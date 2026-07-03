@@ -44,10 +44,15 @@ export class TranscriptionQueue {
       const ready = await this.transcriber.isReady();
       if (!ready) {
         safeLog('transcriber not ready', { audioId: job.audioId });
+        await this.repos.audio.setTranscript(job.audioId, '', 'pending');
         return;
       }
 
-      const result = await this.transcriber.transcribe(audio.filePath, job.locale);
+      const result = await this.transcriber.transcribe(
+        audio.filePath,
+        job.locale,
+        audio.durationSeconds,
+      );
       if (!result?.transcript.trim()) {
         await this.repos.audio.setTranscript(job.audioId, '', 'failed');
         return;
@@ -58,6 +63,8 @@ export class TranscriptionQueue {
       if (audio.journalEntryId) {
         await this.repos.journal.updateBody(audio.journalEntryId, transcript);
         analysisQueue.enqueue(audio.journalEntryId, transcript, job.locale);
+        const { embeddingQueue } = await import('./embedding-queue');
+        embeddingQueue.enqueue('journal', audio.journalEntryId, transcript);
       }
     } catch (e) {
       safeError('transcription failed', e);

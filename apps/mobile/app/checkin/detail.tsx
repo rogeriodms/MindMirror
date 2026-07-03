@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react';
-import { ScrollView, Text, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import type { DailyPeriod, EveningContent, MorningContent } from '@mindmirror/core';
 import { Screen } from '../../src/components/Screen';
 import { Button } from '../../src/components/Button';
+import { Card } from '../../src/components/Card';
+import { ThemedText } from '../../src/components/ThemedText';
 import { useApp } from '../../src/providers/AppProvider';
 import { todayDateString } from '../../src/utils/date';
-import { colors } from '../../src/theme/colors';
 import { spacing } from '../../src/theme/spacing';
 
 export default function CheckinDetailScreen() {
@@ -26,16 +27,16 @@ export default function CheckinDetailScreen() {
 
   if (!period || (period !== 'morning' && period !== 'evening')) {
     return (
-      <Screen>
-        <Text style={styles.muted}>{t('common:error')}</Text>
+      <Screen showBack onBack={() => router.back()}>
+        <ThemedText muted>{t('common:error')}</ThemedText>
       </Screen>
     );
   }
 
   if (!content) {
     return (
-      <Screen title={t(`checkin:${period}.title`)}>
-        <Text style={styles.muted}>{t('checkin:detail.notFound')}</Text>
+      <Screen title={t(`checkin:${period}.title`)} showBack onBack={() => router.back()}>
+        <ThemedText muted>{t('checkin:detail.notFound')}</ThemedText>
         <Button title={t('checkin:detail.start')} onPress={() => router.replace(`/checkin/${period}`)} />
       </Screen>
     );
@@ -45,9 +46,9 @@ export default function CheckinDetailScreen() {
   const evening = period === 'evening' ? (content as EveningContent) : null;
 
   return (
-    <Screen title={t(`checkin:${period}.title`)}>
+    <Screen title={t(`checkin:${period}.title`)} showBack onBack={() => router.back()}>
       <ScrollView contentContainerStyle={styles.scroll}>
-        <Text style={styles.date}>{date}</Text>
+        <ThemedText variant="small" muted>{date}</ThemedText>
 
         {morning ? (
           <>
@@ -77,7 +78,6 @@ export default function CheckinDetailScreen() {
         ) : null}
 
         <Button title={t('common:edit')} onPress={() => router.push(`/checkin/${period}`)} variant="secondary" />
-        <Button title={t('common:back')} onPress={() => router.back()} variant="secondary" />
       </ScrollView>
     </Screen>
   );
@@ -85,24 +85,13 @@ export default function CheckinDetailScreen() {
 
 function DetailRow({ label, value }: { label: string; value: string }) {
   return (
-    <View style={styles.row}>
-      <Text style={styles.label}>{label}</Text>
-      <Text style={styles.value}>{value}</Text>
-    </View>
+    <Card>
+      <ThemedText variant="small" muted>{label}</ThemedText>
+      <ThemedText variant="body">{value}</ThemedText>
+    </Card>
   );
 }
 
 const styles = StyleSheet.create({
   scroll: { gap: spacing.md, paddingBottom: spacing.xl },
-  date: { color: colors.textMuted, fontSize: 13 },
-  row: {
-    backgroundColor: colors.surface,
-    padding: spacing.md,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  label: { color: colors.textMuted, fontSize: 12, marginBottom: spacing.xs },
-  value: { color: colors.text, fontSize: 15, lineHeight: 22 },
-  muted: { color: colors.textMuted },
 });

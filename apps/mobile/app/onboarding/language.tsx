@@ -1,14 +1,14 @@
 import { useState } from 'react';
-import { Text, Switch, View, Pressable, StyleSheet } from 'react-native';
+import { Switch, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { SUPPORTED_LOCALES } from '@mindmirror/core';
 import { Screen } from '../../src/components/Screen';
 import { Button } from '../../src/components/Button';
+import { Row } from '../../src/components/Section';
+import { SelectableOption } from '../../src/components/SelectableOption';
 import { useApp } from '../../src/providers/AppProvider';
 import { changeLanguage } from '../../src/i18n';
-import { colors } from '../../src/theme/colors';
-import { spacing } from '../../src/theme/spacing';
 
 export default function LanguageScreen() {
   const { t } = useTranslation(['onboarding', 'common']);
@@ -26,20 +26,18 @@ export default function LanguageScreen() {
   };
 
   return (
-    <Screen title={t('onboarding:language.title')}>
-      <View style={styles.row}>
-        <Text style={styles.label}>{t('onboarding:language.useDevice')}</Text>
+    <Screen title={t('onboarding:language.title')} showBack onBack={() => router.back()}>
+      <Row label={t('onboarding:language.useDevice')}>
         <Switch value={useDevice} onValueChange={setUseDevice} />
-      </View>
+      </Row>
       {!useDevice &&
         SUPPORTED_LOCALES.map((item) => (
-          <Pressable
+          <SelectableOption
             key={item.code}
+            label={item.nativeName}
+            selected={locale === item.code}
             onPress={() => setLocale(item.code)}
-            style={[styles.option, locale === item.code && styles.optionActive]}
-          >
-            <Text style={styles.optionText}>{item.nativeName}</Text>
-          </Pressable>
+          />
         ))}
       <Button title={t('common:continue')} onPress={save} style={styles.btn} />
     </Screen>
@@ -47,16 +45,5 @@ export default function LanguageScreen() {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  label: { color: colors.text, fontSize: 16 },
-  option: {
-    padding: spacing.md,
-    borderRadius: 10,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  optionActive: { borderColor: colors.primary, backgroundColor: colors.surfaceElevated },
-  optionText: { color: colors.text },
   btn: { marginTop: 'auto' },
 });

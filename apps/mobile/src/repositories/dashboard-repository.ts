@@ -1,5 +1,5 @@
 import type * as SQLite from 'expo-sqlite';
-import type { DeterministicPattern, HealthCorrelation, JournalTag, WellbeingIndices } from '@mindmirror/core';
+import type { DeterministicPattern, HealthCorrelation, Insight, JournalTag, Summary, WellbeingIndices } from '@mindmirror/core';
 import {
   calculateWellbeingIndices,
   detectDeterministicPatterns,
@@ -14,6 +14,7 @@ import { HealthSnapshotsRepository } from './health-snapshots-repository';
 import { HomeRepository } from './home-repository';
 import { JournalRepository } from './journal-repository';
 import { SummariesRepository } from './summaries-repository';
+import { InsightsRepository } from './insights-repository';
 
 export interface DailyMetricPoint {
   date: string;
@@ -34,6 +35,8 @@ export interface DashboardData {
   indices: WellbeingIndices | null;
   patterns: DeterministicPattern[];
   healthCorrelations: HealthCorrelation[];
+  recentInsights: Insight[];
+  weeklySummary: Summary | null;
 }
 
 export class DashboardRepository {
@@ -43,6 +46,7 @@ export class DashboardRepository {
   private dailyEntries: DailyEntryRepository;
   private goals: DailyGoalRepository;
   private summaries: SummariesRepository;
+  private insights: InsightsRepository;
   private healthSnapshots: HealthSnapshotsRepository;
 
   constructor(private db: SQLite.SQLiteDatabase) {
@@ -52,6 +56,7 @@ export class DashboardRepository {
     this.dailyEntries = new DailyEntryRepository(db);
     this.goals = new DailyGoalRepository(db);
     this.summaries = new SummariesRepository(db);
+    this.insights = new InsightsRepository(db);
     this.healthSnapshots = new HealthSnapshotsRepository(db);
   }
 
@@ -110,16 +115,8 @@ export class DashboardRepository {
       })),
     });
 
-    if (indices && daysRecorded >= 3) {
-      await this.summaries.upsert({
-        periodType: periodDays === 7 ? 'weekly' : 'monthly',
-        periodStart: from,
-        periodEnd: to,
-        content: `Summary ${from} - ${to}`,
-        indices,
-        locale,
-      });
-    }
+    const recentInsights = await this.insights.listRecent(5);
+    const weeklySummary = await this.summaries.getLatest(periodDays === 7 ? 'weekly' : 'monthly');
 
     return {
       periodDays,
@@ -132,6 +129,8 @@ export class DashboardRepository {
       indices,
       patterns,
       healthCorrelations,
+      recentInsights,
+      weeklySummary,
     };
   }
 }

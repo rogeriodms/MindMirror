@@ -2,6 +2,19 @@
 
 Toda inferência roda no dispositivo. Nenhum texto do diário, áudio ou embedding sai do aparelho sem consentimento explícito do usuário.
 
+## Estado da implementação (Android dev client)
+
+| Componente | Runtime | Código |
+|------------|---------|--------|
+| LLM análise | `llama.rn` | `apps/mobile/src/ai/llama-service.ts`, `on-device-provider.ts` |
+| Embeddings | `llama.rn` (`context.embedding`) | `embedding-queue.ts`, `entry_embeddings` (migration v5) |
+| Transcrição | `whisper.rn` | `whisper-transcriber.ts` |
+| Motor psicológico | Core + LLM | `packages/core/src/ai/psychological-engine.ts` |
+| Insights longitudinais | Fila assíncrona | `longitudinal-queue.ts`, `consolidated_memories` |
+| Fallback Expo Go | Heurístico | `reflective-analyzer.ts`, `MockTranscriber` |
+
+Modelos são baixados em **Configurações → IA** (Wi-Fi recomendado). Expo Go continua com análise reflexiva sem modelos nativos.
+
 ## Visão geral
 
 ```mermaid

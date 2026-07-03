@@ -20,6 +20,13 @@
         {
           "microphonePermission": "Permitir gravação de diário por voz."
         }
+      ],
+      [
+        "react-native-google-mobile-ads",
+        {
+          "androidAppId": "ca-app-pub-3940256099942544~3347511713",
+          "iosAppId": "ca-app-pub-3940256099942544~1458002511"
+        }
       ]
     ],
     "android": {
@@ -31,6 +38,7 @@
         "POST_NOTIFICATIONS"
       ]
     },
+    "newArchEnabled": true,
     "ios": {
       "bundleIdentifier": "com.maggiotech.mindmirror",
       "infoPlist": {

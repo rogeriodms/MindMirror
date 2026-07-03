@@ -4,15 +4,17 @@ import { I18nextProvider } from 'react-i18next';
 import { AppProvider, useApp } from '../src/providers/AppProvider';
 import { BiometricGate } from '../src/security/BiometricGate';
 import { PrivacyOverlay } from '../src/security/PrivacyOverlay';
+import { ThemedAppShell } from '../src/theme/ThemedAppShell';
+import { useTheme } from '../src/theme';
 import { i18n } from '../src/i18n';
-import { colors } from '../src/theme/colors';
 
 function RootNavigator() {
   const { ready } = useApp();
+  const { colors } = useTheme();
 
   if (!ready) {
     return (
-      <View style={styles.loading}>
+      <View style={[styles.loading, { backgroundColor: colors.background }]}>
         <ActivityIndicator size="large" color={colors.primary} />
       </View>
     );
@@ -39,16 +41,24 @@ function RootNavigator() {
   );
 }
 
+function ThemedRoot() {
+  return (
+    <ThemedAppShell>
+      <RootNavigator />
+    </ThemedAppShell>
+  );
+}
+
 export default function RootLayout() {
   return (
     <I18nextProvider i18n={i18n}>
       <AppProvider>
-        <RootNavigator />
+        <ThemedRoot />
       </AppProvider>
     </I18nextProvider>
   );
 }
 
 const styles = StyleSheet.create({
-  loading: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.background },
+  loading: { flex: 1, justifyContent: 'center', alignItems: 'center' },
 });

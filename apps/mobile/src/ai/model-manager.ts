@@ -1,6 +1,9 @@
-import * as FileSystem from 'expo-file-system';
+import * as FileSystem from 'expo-file-system/legacy';
+
+export type ModelKind = 'llm' | 'embedding' | 'whisper';
 
 export interface ModelManifest {
+  kind: ModelKind;
   name: string;
   version: string;
   fileName: string;
@@ -9,33 +12,78 @@ export interface ModelManifest {
   source: 'bundled' | 'imported' | 'download';
 }
 
-const MANIFEST_PATH = `${FileSystem.documentDirectory}models/manifest.json`;
-const MODELS_DIR = `${FileSystem.documentDirectory}models/`;
+export interface ModelCatalogEntry {
+  kind: ModelKind;
+  name: string;
+  version: string;
+  fileName: string;
+  expectedSizeMb: number;
+  downloadUrl: string;
+}
 
-export const DEFAULT_MODEL = {
-  name: 'llama-3.2-1b-q4',
-  version: '0.1.0',
-  fileName: 'llama-3.2-1b-q4.gguf',
-  expectedSizeMb: 800,
+const MODELS_DIR = `${FileSystem.documentDirectory}models/`;
+const MANIFESTS_PATH = `${FileSystem.documentDirectory}models/manifests.json`;
+
+export const MODEL_CATALOG: Record<ModelKind, ModelCatalogEntry> = {
+  llm: {
+    kind: 'llm',
+    name: 'llama-3.2-1b-instruct-q4',
+    version: '1.0.0',
+    fileName: 'llama-3.2-1b-instruct-q4_k_m.gguf',
+    expectedSizeMb: 800,
+    downloadUrl:
+      'https://huggingface.co/bartowski/Llama-3.2-1B-Instruct-GGUF/resolve/main/Llama-3.2-1B-Instruct-Q4_K_M.gguf',
+  },
+  embedding: {
+    kind: 'embedding',
+    name: 'nomic-embed-text-v1.5-q8',
+    version: '1.0.0',
+    fileName: 'nomic-embed-text-v1.5-f16.gguf',
+    expectedSizeMb: 80,
+    downloadUrl:
+      'https://huggingface.co/nomic-ai/nomic-embed-text-v1.5-GGUF/resolve/main/nomic-embed-text-v1.5-f16.gguf',
+  },
+  whisper: {
+    kind: 'whisper',
+    name: 'whisper-base-q5',
+    version: '1.0.0',
+    fileName: 'ggml-base-q5_1.bin',
+    expectedSizeMb: 60,
+    downloadUrl:
+      'https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base-q5_1.bin',
+  },
 };
+
+/** @deprecated use MODEL_CATALOG.llm */
+export const DEFAULT_MODEL = MODEL_CATALOG.llm;
+
+async function readManifests(): Promise<ModelManifest[]> {
+  try {
+    const info = await FileSystem.getInfoAsync(MANIFESTS_PATH);
+    if (!info.exists) return [];
+    const raw = await FileSystem.readAsStringAsync(MANIFESTS_PATH);
+    return JSON.parse(raw) as ModelManifest[];
+  } catch {
+    return [];
+  }
+}
+
+async function writeManifests(manifests: ModelManifest[]): Promise<void> {
+  await ensureModelsDir();
+  await FileSystem.writeAsStringAsync(MANIFESTS_PATH, JSON.stringify(manifests, null, 2));
+}
 
 export async function ensureModelsDir(): Promise<void> {
   await FileSystem.makeDirectoryAsync(MODELS_DIR, { intermediates: true });
 }
 
-export async function getModelManifest(): Promise<ModelManifest | null> {
-  try {
-    const info = await FileSystem.getInfoAsync(MANIFEST_PATH);
-    if (!info.exists) return null;
-    const raw = await FileSystem.readAsStringAsync(MANIFEST_PATH);
-    return JSON.parse(raw) as ModelManifest;
-  } catch {
-    return null;
-  }
+export async function getModelManifest(kind: ModelKind = 'llm'): Promise<ModelManifest | null> {
+  const manifests = await readManifests();
+  return manifests.find((m) => m.kind === kind) ?? null;
 }
 
-export async function getModelPath(): Promise<string | null> {
-  const manifest = await getModelManifest();
+export async function getModelPath(kind: ModelKind): Promise<string | null> {
+  const manifest = await getModelManifest(kind);
   if (!manifest) return null;
   const path = `${MODELS_DIR}${manifest.fileName}`;
   const info = await FileSystem.getInfoAsync(path);
@@ -43,46 +91,131 @@ export async function getModelPath(): Promise<string | null> {
 }
 
 export async function getModelDiskUsageMb(): Promise<number> {
-  const manifest = await getModelManifest();
-  if (!manifest) return 0;
-  return Math.round(manifest.sizeBytes / (1024 * 1024));
+  const manifests = await readManifests();
+  return Math.round(manifests.reduce((sum, m) => sum + m.sizeBytes, 0) / (1024 * 1024));
 }
 
-export async function importModelFromUri(sourceUri: string, fileName = DEFAULT_MODEL.fileName): Promise<ModelManifest> {
+export async function getAllModelStatuses(): Promise<
+  Array<{ kind: ModelKind; ready: boolean; manifest: ModelManifest | null; path: string | null }>
+> {
+  const kinds: ModelKind[] = ['llm', 'embedding', 'whisper'];
+  const results = [];
+  for (const kind of kinds) {
+    const manifest = await getModelManifest(kind);
+    const path = await getModelPath(kind);
+    results.push({ kind, ready: !!path, manifest, path });
+  }
+  return results;
+}
+
+export async function importModelFromUri(
+  sourceUri: string,
+  kind: ModelKind = 'llm',
+  fileName?: string,
+): Promise<ModelManifest> {
+  const catalog = MODEL_CATALOG[kind];
+  const destName = fileName ?? catalog.fileName;
   await ensureModelsDir();
-  const dest = `${MODELS_DIR}${fileName}`;
+  const dest = `${MODELS_DIR}${destName}`;
   await FileSystem.copyAsync({ from: sourceUri, to: dest });
   const info = await FileSystem.getInfoAsync(dest);
   const manifest: ModelManifest = {
-    name: DEFAULT_MODEL.name,
-    version: DEFAULT_MODEL.version,
-    fileName,
+    kind,
+    name: catalog.name,
+    version: catalog.version,
+    fileName: destName,
     sizeBytes: info.exists && 'size' in info ? info.size ?? 0 : 0,
     importedAt: new Date().toISOString(),
     source: 'imported',
   };
-  await FileSystem.writeAsStringAsync(MANIFEST_PATH, JSON.stringify(manifest, null, 2));
+  const manifests = (await readManifests()).filter((m) => m.kind !== kind);
+  manifests.push(manifest);
+  await writeManifests(manifests);
   return manifest;
 }
 
-export async function removeModel(): Promise<void> {
-  const manifest = await getModelManifest();
+export async function saveDownloadedModel(
+  kind: ModelKind,
+  fileName: string,
+  sizeBytes: number,
+): Promise<ModelManifest> {
+  const catalog = MODEL_CATALOG[kind];
+  const manifest: ModelManifest = {
+    kind,
+    name: catalog.name,
+    version: catalog.version,
+    fileName,
+    sizeBytes,
+    importedAt: new Date().toISOString(),
+    source: 'download',
+  };
+  const manifests = (await readManifests()).filter((m) => m.kind !== kind);
+  manifests.push(manifest);
+  await writeManifests(manifests);
+  return manifest;
+}
+
+export async function removeModel(kind: ModelKind): Promise<void> {
+  const manifest = await getModelManifest(kind);
   if (manifest) {
-    const path = `${MODELS_DIR}${manifest.fileName}`;
-    await FileSystem.deleteAsync(path, { idempotent: true });
+    await FileSystem.deleteAsync(`${MODELS_DIR}${manifest.fileName}`, { idempotent: true });
   }
-  await FileSystem.deleteAsync(MANIFEST_PATH, { idempotent: true });
+  const manifests = (await readManifests()).filter((m) => m.kind !== kind);
+  await writeManifests(manifests);
 }
 
-export async function isModelReady(): Promise<boolean> {
-  const path = await getModelPath();
-  return !!path;
+export async function isModelReady(kind: ModelKind = 'llm'): Promise<boolean> {
+  return !!(await getModelPath(kind));
 }
 
-/** Reserved for native llama.cpp binding in dev client */
+export type DownloadProgress = (progress: number) => void;
+
+export async function downloadModel(
+  kind: ModelKind,
+  onProgress?: DownloadProgress,
+): Promise<ModelManifest> {
+  const catalog = MODEL_CATALOG[kind];
+  await ensureModelsDir();
+  const dest = `${MODELS_DIR}${catalog.fileName}`;
+
+  const callback = onProgress
+    ? (data: { totalBytesWritten: number; totalBytesExpectedToWrite: number }) => {
+        if (data.totalBytesExpectedToWrite > 0) {
+          onProgress(data.totalBytesWritten / data.totalBytesExpectedToWrite);
+        }
+      }
+    : undefined;
+
+  const result = await FileSystem.createDownloadResumable(
+    catalog.downloadUrl,
+    dest,
+    {},
+    callback,
+  ).downloadAsync();
+
+  if (!result?.uri) throw new Error(`Download failed for ${kind}`);
+  const info = await FileSystem.getInfoAsync(dest);
+  return saveDownloadedModel(
+    kind,
+    catalog.fileName,
+    info.exists && 'size' in info ? info.size ?? 0 : 0,
+  );
+}
+
 export async function loadNativeModel(): Promise<boolean> {
-  const ready = await isModelReady();
+  const ready = await isModelReady('llm');
   if (!ready) return false;
-  // Native integration point — returns false until llama.cpp module is linked
-  return false;
+  const { isLlamaNativeAvailable } = await import('./native-runtime');
+  if (!(await isLlamaNativeAvailable())) return false;
+  const { ensureChatContext } = await import('./llama-service');
+  return ensureChatContext();
+}
+
+export async function loadEmbeddingModel(): Promise<boolean> {
+  const ready = await isModelReady('embedding');
+  if (!ready) return false;
+  const { isLlamaNativeAvailable } = await import('./native-runtime');
+  if (!(await isLlamaNativeAvailable())) return false;
+  const { ensureEmbeddingContext } = await import('./llama-service');
+  return ensureEmbeddingContext();
 }

@@ -15,16 +15,33 @@
     "title": "Segurança",
     "biometric": "Bloqueio por biometria/PIN"
   },
+  "appearance": {
+    "title": "Aparência",
+    "modes": {
+      "system": "Sistema",
+      "light": "Claro",
+      "dark": "Escuro"
+    }
+  },
+  "ads": {
+    "title": "Privacidade de anúncios",
+    "description": "Anúncios aparecem apenas nas telas principais. Nunca durante check-ins, diário ou momentos de crise.",
+    "enabled": "Mostrar anúncios",
+    "personalized": "Anúncios personalizados"
+  },
   "ai": {
     "title": "Inteligência artificial",
-    "description": "Análises rodam no aparelho. O modo experimental usa fallback simulado até o modelo local estar pronto.",
-    "modes": {
-      "mock": "Simulado (desenvolvimento)",
-      "on_device": "Local experimental",
-      "disabled": "Desativada"
-    },
-    "modelImported": "Modelo importado",
-    "modelMissing": "Modelo não importado"
+    "description": "A análise do diário roda automaticamente no aparelho. Baixe os modelos abaixo no dev client Android para LLM, embeddings e voz.",
+    "active": "Ativa",
+    "modelImported": "importado",
+    "modelMissing": "não importado",
+    "modelsTitle": "Modelos locais",
+    "download": "Baixar",
+    "downloading": "Baixando… {{percent}}%",
+    "llm": "LLM (análise)",
+    "embedding": "Embeddings (memória)",
+    "whisper": "Whisper (voz)",
+    "devClientHint": "Modelos nativos exigem o dev client Android (não funciona no Expo Go)."
   },
   "data": {
     "title": "Dados",

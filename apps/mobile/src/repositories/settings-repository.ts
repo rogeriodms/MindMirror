@@ -9,8 +9,10 @@ const DEFAULTS: UserSettings = {
   biometricLock: false,
   localeMode: 'device',
   locale: 'pt-BR',
-  aiMode: 'mock',
   pinEnabled: false,
+  themeMode: 'system',
+  adsEnabled: true,
+  adsPersonalized: false,
 };
 
 function parseValue<T>(raw: string): T {
@@ -53,8 +55,10 @@ export class SettingsRepository {
       locale: await this.get('locale'),
       llmModelVersion: await this.get('llmModelVersion'),
       embeddingModelVersion: await this.get('embeddingModelVersion'),
-      aiMode: await this.get('aiMode'),
       pinEnabled: await this.get('pinEnabled'),
+      themeMode: await this.get('themeMode'),
+      adsEnabled: await this.get('adsEnabled'),
+      adsPersonalized: await this.get('adsPersonalized'),
     };
   }
 
@@ -79,8 +83,10 @@ function camelToSnake(key: string): string {
     locale: 'locale',
     llmModelVersion: 'llm_model_version',
     embeddingModelVersion: 'embedding_model_version',
-    aiMode: 'ai_mode',
     pinEnabled: 'pin_enabled',
+    themeMode: 'theme_mode',
+    adsEnabled: 'ads_enabled',
+    adsPersonalized: 'ads_personalized',
   };
   return map[key] ?? key;
 }

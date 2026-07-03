@@ -1,15 +1,2 @@
-export const colors = {
-  background: '#0f1419',
-  surface: '#1a2332',
-  surfaceElevated: '#243044',
-  primary: '#6b9fff',
-  primaryMuted: '#4a7fd4',
-  text: '#f0f4f8',
-  textMuted: '#94a3b8',
-  border: '#2d3a4f',
-  success: '#4ade80',
-  warning: '#fbbf24',
-  danger: '#f87171',
-  morning: '#f59e0b',
-  evening: '#8b5cf6',
-};
+/** @deprecated Use useTheme().colors — kept for gradual migration */
+export { darkTheme as colors } from './themes';

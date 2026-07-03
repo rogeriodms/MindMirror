@@ -5,11 +5,29 @@
   "eveningCard": "Evening check-in",
   "done": "Done",
   "pending": "Pending",
+  "viewRecord": "View entry",
+  "startCheckin": "Start",
   "quickMood": "How am I now?",
+  "quickMoodSubtitle": "Log your mood in seconds",
   "journal": "Free journal",
+  "journalSubtitle": "Write your thoughts",
   "voiceJournal": "Voice journal",
+  "voiceJournalSubtitle": "Record and save with tags",
   "todayGoal": "Today's goal",
   "streak": "{{count}} day streak",
+  "progress": {
+    "title": "Daily progress",
+    "none": "Start your daily care with a check-in.",
+    "partial": "You've started — keep today's rhythm going.",
+    "complete": "Day complete! Great job taking care of yourself."
+  },
+  "actions": {
+    "title": "Quick actions"
+  },
+  "goal": {
+    "emptyTitle": "Set your focus for today",
+    "emptySubtitle": "Do the morning check-in to set a goal."
+  },
   "nav": {
     "home": "Today",
     "history": "History",

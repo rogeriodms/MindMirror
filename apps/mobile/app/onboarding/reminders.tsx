@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { Text, TextInput, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Screen } from '../../src/components/Screen';
 import { Button } from '../../src/components/Button';
+import { Input } from '../../src/components/Input';
+import { ThemedText } from '../../src/components/ThemedText';
 import { useApp } from '../../src/providers/AppProvider';
-import { colors } from '../../src/theme/colors';
 import { spacing } from '../../src/theme/spacing';
 
 export default function RemindersScreen() {
@@ -22,25 +23,17 @@ export default function RemindersScreen() {
   };
 
   return (
-    <Screen title={t('onboarding:reminders.title')}>
-      <Text style={styles.label}>{t('onboarding:reminders.morning')}</Text>
-      <TextInput style={styles.input} value={morning} onChangeText={setMorning} placeholder="08:00" placeholderTextColor={colors.textMuted} />
-      <Text style={styles.label}>{t('onboarding:reminders.evening')}</Text>
-      <TextInput style={styles.input} value={evening} onChangeText={setEvening} placeholder="21:00" placeholderTextColor={colors.textMuted} />
+    <Screen title={t('onboarding:reminders.title')} showBack onBack={() => router.back()}>
+      <ThemedText variant="label" muted>{t('onboarding:reminders.morning')}</ThemedText>
+      <Input value={morning} onChangeText={setMorning} placeholder="08:00" />
+      <ThemedText variant="label" muted style={styles.eveningLabel}>{t('onboarding:reminders.evening')}</ThemedText>
+      <Input value={evening} onChangeText={setEvening} placeholder="21:00" />
       <Button title={t('common:continue')} onPress={save} style={styles.btn} />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  label: { color: colors.textMuted, marginTop: spacing.sm },
-  input: {
-    backgroundColor: colors.surface,
-    borderRadius: 10,
-    padding: spacing.md,
-    color: colors.text,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
+  eveningLabel: { marginTop: spacing.sm },
   btn: { marginTop: 'auto' },
 });

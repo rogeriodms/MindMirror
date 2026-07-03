@@ -11,6 +11,8 @@ import { InsightsRepository } from './insights-repository';
 import { SummariesRepository } from './summaries-repository';
 import { HealthSnapshotsRepository } from './health-snapshots-repository';
 import { AudioRepository } from './audio-repository';
+import { EmbeddingsRepository } from './embeddings-repository';
+import { MemoriesRepository } from './memories-repository';
 
 export interface Repositories {
   settings: SettingsRepository;
@@ -24,6 +26,8 @@ export interface Repositories {
   summaries: SummariesRepository;
   healthSnapshots: HealthSnapshotsRepository;
   audio: AudioRepository;
+  embeddings: EmbeddingsRepository;
+  memories: MemoriesRepository;
   db: SQLite.SQLiteDatabase;
 }
 
@@ -45,6 +49,8 @@ export async function getRepositories(): Promise<Repositories> {
     summaries: new SummariesRepository(db),
     healthSnapshots: new HealthSnapshotsRepository(db),
     audio: new AudioRepository(db),
+    embeddings: new EmbeddingsRepository(db),
+    memories: new MemoriesRepository(db),
   };
   return cached;
 }

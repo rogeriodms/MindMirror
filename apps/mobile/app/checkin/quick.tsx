@@ -28,7 +28,7 @@ export default function QuickCheckinScreen() {
   };
 
   return (
-    <Screen title={t('checkin:quick.title')}>
+    <Screen title={t('checkin:quick.title')} showBack onBack={() => router.back()}>
       <ScaleSlider label={t('checkin:quick.mood')} value={mood} onChange={setMood} />
       <Button title={t('common:save')} onPress={save} style={styles.btn} />
     </Screen>

@@ -1,6 +1,7 @@
-import { View, Text, Pressable, StyleSheet, type ViewStyle } from 'react-native';
-import { colors } from '../theme/colors';
+import { Text, Pressable, StyleSheet, type ViewStyle } from 'react-native';
+import { useTheme } from '../theme';
 import { spacing } from '../theme/spacing';
+import { radii } from '../theme/radii';
 
 interface ButtonProps {
   title: string;
@@ -11,12 +12,16 @@ interface ButtonProps {
 }
 
 export function Button({ title, onPress, variant = 'primary', disabled, style }: ButtonProps) {
+  const { colors } = useTheme();
+
   const bg =
     variant === 'primary'
       ? colors.primary
       : variant === 'danger'
         ? colors.danger
         : colors.surfaceElevated;
+
+  const textColor = variant === 'secondary' ? colors.text : colors.onPrimary;
 
   return (
     <Pressable
@@ -28,7 +33,7 @@ export function Button({ title, onPress, variant = 'primary', disabled, style }:
         style,
       ]}
     >
-      <Text style={[styles.text, variant === 'secondary' && styles.textSecondary]}>{title}</Text>
+      <Text style={[styles.text, { color: textColor }]}>{title}</Text>
     </Pressable>
   );
 }
@@ -37,9 +42,8 @@ const styles = StyleSheet.create({
   btn: {
     paddingVertical: spacing.md,
     paddingHorizontal: spacing.lg,
-    borderRadius: 12,
+    borderRadius: radii.md,
     alignItems: 'center',
   },
-  text: { color: '#fff', fontWeight: '600', fontSize: 16 },
-  textSecondary: { color: colors.text },
+  text: { fontWeight: '600', fontSize: 16 },
 });

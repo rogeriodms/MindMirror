@@ -1,19 +1,35 @@
-import { useCallback, useState } from 'react';
-import { Text, StyleSheet, ScrollView, RefreshControl } from 'react-native';
+import { useCallback, useMemo, useState } from 'react';
+import { StyleSheet, ScrollView, RefreshControl } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Screen } from '../../src/components/Screen';
-import { CheckinCard } from '../../src/components/CheckinCard';
-import { Button } from '../../src/components/Button';
+import { ThemedText } from '../../src/components/ThemedText';
+import { HomeHeroCard } from '../../src/components/home/HomeHeroCard';
+import { DailyProgressCard } from '../../src/components/home/DailyProgressCard';
+import { ModernCheckinCard } from '../../src/components/home/ModernCheckinCard';
+import { QuickActionGrid } from '../../src/components/home/QuickActionGrid';
+import { HomeGoalCard } from '../../src/components/home/HomeGoalCard';
 import { useApp } from '../../src/providers/AppProvider';
 import type { HomeSummary } from '../../src/repositories/home-repository';
 import { formatDisplayDate } from '../../src/utils/date';
-import { colors } from '../../src/theme/colors';
+import { useTheme } from '../../src/theme';
 import { spacing } from '../../src/theme/spacing';
 import { i18n } from '../../src/i18n';
 
+function progressMessage(
+  morningDone: boolean,
+  eveningDone: boolean,
+  t: (key: string) => string,
+): string {
+  const done = (morningDone ? 1 : 0) + (eveningDone ? 1 : 0);
+  if (done === 0) return t('home:progress.none');
+  if (done === 2) return t('home:progress.complete');
+  return t('home:progress.partial');
+}
+
 export default function HomeScreen() {
   const { t } = useTranslation(['home', 'common', 'checkin']);
+  const { colors } = useTheme();
   const { repos } = useApp();
   const [summary, setSummary] = useState<HomeSummary | null>(null);
   const [refreshing, setRefreshing] = useState(false);
@@ -32,55 +48,113 @@ export default function HomeScreen() {
     setRefreshing(false);
   };
 
+  const quickActions = useMemo(
+    () => [
+      {
+        id: 'mood',
+        icon: 'happy-outline' as const,
+        title: t('home:quickMood'),
+        subtitle: t('home:quickMoodSubtitle'),
+        iconColor: colors.primary,
+        iconBg: colors.primarySoft,
+        onPress: () => router.push('/checkin/quick'),
+      },
+      {
+        id: 'journal',
+        icon: 'create-outline' as const,
+        title: t('home:journal'),
+        subtitle: t('home:journalSubtitle'),
+        iconColor: colors.evening,
+        iconBg: colors.eveningSoft,
+        onPress: () => router.push('/journal/new'),
+      },
+      {
+        id: 'voice',
+        icon: 'mic-outline' as const,
+        title: t('home:voiceJournal'),
+        subtitle: t('home:voiceJournalSubtitle'),
+        iconColor: colors.morning,
+        iconBg: colors.morningSoft,
+        onPress: () => router.push('/journal/voice'),
+      },
+    ],
+    [t, colors],
+  );
+
   if (!summary) {
-    return <Screen title={t('home:title')}><Text style={styles.muted}>{t('common:loading')}</Text></Screen>;
+    return (
+      <Screen showAds>
+        <ThemedText muted>{t('common:loading')}</ThemedText>
+      </Screen>
+    );
   }
 
-  return (
-    <Screen>
-      <ScrollView
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
-        contentContainerStyle={styles.scroll}
-      >
-        <Text style={styles.greeting}>{t('home:greeting')}</Text>
-        <Text style={styles.date}>{formatDisplayDate(summary.date, i18n.language)}</Text>
-        <Text style={styles.streak}>{t('home:streak', { count: summary.streak })}</Text>
+  const goalStatusLabel = summary.goalStatus
+    ? t(`checkin:goalStatus.${summary.goalStatus}`)
+    : null;
 
-        <CheckinCard
+  return (
+    <Screen showAds>
+      <ScrollView
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />
+        }
+        contentContainerStyle={styles.scroll}
+        showsVerticalScrollIndicator={false}
+      >
+        <HomeHeroCard
+          greeting={t('home:greeting')}
+          dateLabel={formatDisplayDate(summary.date, i18n.language)}
+          streakLabel={t('home:streak', { count: summary.streak })}
+        />
+
+        <DailyProgressCard
+          morningDone={summary.morningDone}
+          eveningDone={summary.eveningDone}
+          progressLabel={t('home:progress.title')}
+          message={progressMessage(summary.morningDone, summary.eveningDone, t)}
+        />
+
+        <ModernCheckinCard
+          period="morning"
           title={t('home:morningCard')}
           done={summary.morningDone}
           doneLabel={t('home:done')}
           pendingLabel={t('home:pending')}
+          actionLabel={summary.morningDone ? t('home:viewRecord') : t('home:startCheckin')}
           onPress={() =>
             summary.morningDone
               ? router.push('/checkin/detail?period=morning')
               : router.push('/checkin/morning')
           }
-          accent={colors.morning}
         />
-        <CheckinCard
+
+        <ModernCheckinCard
+          period="evening"
           title={t('home:eveningCard')}
           done={summary.eveningDone}
           doneLabel={t('home:done')}
           pendingLabel={t('home:pending')}
+          actionLabel={summary.eveningDone ? t('home:viewRecord') : t('home:startCheckin')}
           onPress={() =>
             summary.eveningDone
               ? router.push('/checkin/detail?period=evening')
               : router.push('/checkin/evening')
           }
-          accent={colors.evening}
         />
 
-        <Button title={t('home:quickMood')} onPress={() => router.push('/checkin/quick')} variant="secondary" />
-        <Button title={t('home:journal')} onPress={() => router.push('/journal/new')} variant="secondary" />
-        <Button title={t('home:voiceJournal')} onPress={() => router.push('/journal/voice')} variant="secondary" />
+        <QuickActionGrid title={t('home:actions.title')} actions={quickActions} />
 
-        {summary.goalText ? (
-          <Text style={styles.goal}>
-            {t('home:todayGoal')}: {summary.goalText}
-            {summary.goalStatus ? ` (${t(`checkin:goalStatus.${summary.goalStatus}`)})` : ''}
-          </Text>
-        ) : null}
+        <HomeGoalCard
+          goalText={summary.goalText}
+          goalStatusLabel={goalStatusLabel}
+          title={t('home:todayGoal')}
+          emptyTitle={t('home:goal.emptyTitle')}
+          emptySubtitle={t('home:goal.emptySubtitle')}
+          onStartMorning={
+            summary.morningDone ? undefined : () => router.push('/checkin/morning')
+          }
+        />
       </ScrollView>
     </Screen>
   );
@@ -88,9 +162,4 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
   scroll: { gap: spacing.md, paddingBottom: spacing.xl },
-  greeting: { fontSize: 16, color: colors.textMuted },
-  date: { fontSize: 22, fontWeight: '700', color: colors.text, textTransform: 'capitalize' },
-  streak: { color: colors.primary, fontWeight: '600', marginBottom: spacing.sm },
-  goal: { color: colors.text, backgroundColor: colors.surface, padding: spacing.md, borderRadius: 12 },
-  muted: { color: colors.textMuted },
 });

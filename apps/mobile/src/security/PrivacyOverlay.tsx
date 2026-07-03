@@ -1,8 +1,9 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { AppState, StyleSheet, Text, View } from 'react-native';
+import { AppState, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useApp } from '../providers/AppProvider';
-import { colors } from '../theme/colors';
+import { useTheme } from '../theme';
+import { ThemedText } from '../components/ThemedText';
 
 interface PrivacyOverlayProps {
   children: ReactNode;
@@ -11,6 +12,7 @@ interface PrivacyOverlayProps {
 export function PrivacyOverlay({ children }: PrivacyOverlayProps) {
   const { t } = useTranslation('security');
   const { settings } = useApp();
+  const { colors } = useTheme();
   const [hidden, setHidden] = useState(false);
 
   useEffect(() => {
@@ -24,8 +26,10 @@ export function PrivacyOverlay({ children }: PrivacyOverlayProps) {
     <View style={styles.wrap}>
       {children}
       {hidden ? (
-        <View style={styles.overlay}>
-          <Text style={styles.text}>{t('privacyOverlay')}</Text>
+        <View style={[styles.overlay, { backgroundColor: colors.background }]}>
+          <ThemedText variant="body" muted>
+            {t('privacyOverlay')}
+          </ThemedText>
         </View>
       ) : null}
     </View>
@@ -36,10 +40,8 @@ const styles = StyleSheet.create({
   wrap: { flex: 1 },
   overlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: colors.background,
     justifyContent: 'center',
     alignItems: 'center',
     zIndex: 9999,
   },
-  text: { color: colors.textMuted, fontSize: 16 },
 });

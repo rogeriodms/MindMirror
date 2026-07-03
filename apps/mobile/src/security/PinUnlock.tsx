@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
-import { View, Text, TextInput, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../components/Button';
+import { Input } from '../components/Input';
+import { ThemedText } from '../components/ThemedText';
 import { authenticateWithBiometric, hasPin, savePin, verifyPin } from './pin-storage';
-import { colors } from '../theme/colors';
+import { useTheme } from '../theme';
 import { spacing } from '../theme/spacing';
 
 interface PinUnlockProps {
@@ -12,6 +14,7 @@ interface PinUnlockProps {
 
 export function PinUnlock({ onUnlocked }: PinUnlockProps) {
   const { t } = useTranslation('security');
+  const { colors } = useTheme();
   const [pin, setPin] = useState('');
   const [setupPin, setSetupPin] = useState('');
   const [confirm, setConfirm] = useState('');
@@ -45,20 +48,22 @@ export function PinUnlock({ onUnlocked }: PinUnlockProps) {
     else setError(t('wrongPin'));
   };
 
+  const pinInputStyle = { textAlign: 'center' as const, fontSize: 20, letterSpacing: 8 };
+
   return (
     <View style={styles.wrap}>
-      <Text style={styles.title}>{t('unlockTitle')}</Text>
+      <ThemedText variant="title" style={styles.title}>{t('unlockTitle')}</ThemedText>
       {needsSetup ? (
         <>
-          <TextInput style={styles.input} secureTextEntry value={setupPin} onChangeText={setSetupPin} placeholder={t('setPin')} placeholderTextColor={colors.textMuted} keyboardType="number-pad" maxLength={6} />
-          <TextInput style={styles.input} secureTextEntry value={confirm} onChangeText={setConfirm} placeholder={t('confirmPin')} placeholderTextColor={colors.textMuted} keyboardType="number-pad" maxLength={6} />
-          {error ? <Text style={styles.error}>{error}</Text> : null}
+          <Input secureTextEntry value={setupPin} onChangeText={setSetupPin} placeholder={t('setPin')} keyboardType="number-pad" maxLength={6} style={pinInputStyle} />
+          <Input secureTextEntry value={confirm} onChangeText={setConfirm} placeholder={t('confirmPin')} keyboardType="number-pad" maxLength={6} style={pinInputStyle} />
+          {error ? <ThemedText variant="body" style={{ color: colors.danger, textAlign: 'center' }}>{error}</ThemedText> : null}
           <Button title={t('setPin')} onPress={submitSetup} />
         </>
       ) : (
         <>
-          <TextInput style={styles.input} secureTextEntry value={pin} onChangeText={setPin} placeholder={t('enterPin')} placeholderTextColor={colors.textMuted} keyboardType="number-pad" maxLength={6} />
-          {error ? <Text style={styles.error}>{error}</Text> : null}
+          <Input secureTextEntry value={pin} onChangeText={setPin} placeholder={t('enterPin')} keyboardType="number-pad" maxLength={6} style={pinInputStyle} />
+          {error ? <ThemedText variant="body" style={{ color: colors.danger, textAlign: 'center' }}>{error}</ThemedText> : null}
           <Button title={t('unlock')} onPress={submitUnlock} />
           <Button title={t('useBiometric')} onPress={tryBiometric} variant="secondary" />
         </>
@@ -69,17 +74,5 @@ export function PinUnlock({ onUnlocked }: PinUnlockProps) {
 
 const styles = StyleSheet.create({
   wrap: { gap: spacing.md, width: '100%', maxWidth: 320 },
-  title: { color: colors.text, fontSize: 24, fontWeight: '700', textAlign: 'center' },
-  input: {
-    backgroundColor: colors.surface,
-    borderRadius: 10,
-    padding: spacing.md,
-    color: colors.text,
-    borderWidth: 1,
-    borderColor: colors.border,
-    textAlign: 'center',
-    fontSize: 20,
-    letterSpacing: 8,
-  },
-  error: { color: colors.danger, textAlign: 'center' },
+  title: { textAlign: 'center' },
 });

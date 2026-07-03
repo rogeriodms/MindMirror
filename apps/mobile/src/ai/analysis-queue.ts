@@ -1,28 +1,13 @@
 import type { InsightEvidence } from '@mindmirror/core';
 import { validateInsight } from '@mindmirror/core/safety';
 import type { Repositories } from '../repositories';
-import type { AnalysisJob, AnalysisResult, LocalAiProvider, AiRuntimeMode } from './local-ai-provider';
-import { createLocalAiProvider, MockLocalAiProvider } from './local-ai-provider';
+import { createMindMirrorAiProvider } from './mindmirror-ai-provider';
+import type { AnalysisJob, AnalysisResult, LocalAiProvider } from './local-ai-provider';
 import { generateId } from '../utils/uuid';
-import { safeError, safeLog } from '../utils/safe-logger';
+import { safeError } from '../utils/safe-logger';
 
-export type AiMode = AiRuntimeMode;
-
-class DisabledAiProvider implements LocalAiProvider {
-  async isReady(): Promise<boolean> {
-    return false;
-  }
-  async getStatus() {
-    return createLocalAiProvider('disabled').getStatus();
-  }
-  async analyzeEntry(): Promise<AnalysisResult> {
-    throw new Error('AI disabled');
-  }
-}
-
-export function createAiProvider(mode: AiMode): LocalAiProvider {
-  if (mode === 'disabled') return new DisabledAiProvider();
-  return createLocalAiProvider(mode);
+export function createAiProvider(): LocalAiProvider {
+  return createMindMirrorAiProvider();
 }
 
 type JobListener = (job: AnalysisJob, result?: AnalysisResult) => void;
@@ -31,7 +16,7 @@ export class AnalysisQueue {
   private queue: AnalysisJob[] = [];
   private listeners: JobListener[] = [];
   private processing = false;
-  private provider: LocalAiProvider = createLocalAiProvider('mock');
+  private provider: LocalAiProvider = createAiProvider();
   private repos: Repositories | null = null;
 
   setProvider(provider: LocalAiProvider): void {
@@ -72,12 +57,7 @@ export class AnalysisQueue {
     job.status = 'processing';
     try {
       const status = await this.provider.getStatus();
-      let activeProvider = this.provider;
-      if (!status.ready && status.mode === 'on_device') {
-        activeProvider = new MockLocalAiProvider();
-        safeLog('AI on_device fallback to mock', { entryId: job.entryId });
-      }
-      const result = await activeProvider.analyzeEntry(job.entryText, job.locale);
+      const result = await this.provider.analyzeEntry(job.entryText, job.locale);
       const validated = validateInsight(result.summary, job.locale);
       if (!validated.safe || !validated.sanitizedText) {
         job.status = 'failed';
@@ -88,16 +68,21 @@ export class AnalysisQueue {
       job.status = 'done';
 
       if (this.repos) {
+        const excerpt = job.entryText.slice(0, 120);
         const evidence: InsightEvidence[] = [
-          { entryId: job.entryId, excerpt: '[redacted]', date: new Date().toISOString().slice(0, 10) },
+          { entryId: job.entryId, excerpt, date: new Date().toISOString().slice(0, 10) },
         ];
         await this.repos.insights.create({
           type: 'suggestion',
           content: finalResult.summary,
-          confidence: status.fallbackActive ? 0.4 : 0.6,
+          confidence: status.fallbackActive ? 0.55 : 0.75,
           evidence,
           entryIds: [job.entryId],
         });
+        const { embeddingQueue } = await import('./embedding-queue');
+        const { longitudinalQueue } = await import('./longitudinal-queue');
+        embeddingQueue.enqueue('journal', job.entryId, job.entryText);
+        longitudinalQueue.enqueue(job.entryId, job.entryText, job.locale);
       }
 
       this.listeners.forEach((l) => l(job, finalResult));

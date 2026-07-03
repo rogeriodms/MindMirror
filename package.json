@@ -6,6 +6,11 @@
     "packages/*",
     "apps/*"
   ],
+  "overrides": {
+    "web-streams-polyfill": "3.3.3",
+    "react": "19.1.0",
+    "react-native": "0.81.5"
+  },
   "scripts": {
     "build": "npm run build -w @mindmirror/core",
     "typecheck": "npm run typecheck -w @mindmirror/core && npm run typecheck -w @mindmirror/mobile",
@@ -15,7 +20,8 @@
     "validate:beta": "node scripts/validate-beta.mjs",
     "audit:report": "npm audit --json > docs/audit-report.json || true",
     "audit:triage": "node scripts/audit-triage.mjs",
-    "dev": "npm run dev -w @mindmirror/mobile",
+    "dev": "npm run build && npm run dev -w @mindmirror/mobile",
+    "dev:tunnel": "npm run build && npm run dev:tunnel -w @mindmirror/mobile",
     "build:dev:android": "npm run build:dev:android -w @mindmirror/mobile",
     "build:preview:android": "npm run build:preview:android -w @mindmirror/mobile"
   }

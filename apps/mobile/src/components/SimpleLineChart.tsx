@@ -1,7 +1,8 @@
 import Svg, { Polyline, Line } from 'react-native-svg';
-import { View, Text, StyleSheet } from 'react-native';
-import { colors } from '../theme/colors';
+import { View, StyleSheet } from 'react-native';
+import { useTheme } from '../theme';
 import { spacing } from '../theme/spacing';
+import { ThemedText } from './ThemedText';
 
 interface DataPoint {
   date: string;
@@ -15,18 +16,18 @@ interface SimpleLineChartProps {
   height?: number;
 }
 
-export function SimpleLineChart({
-  data,
-  label,
-  color = colors.primary,
-  height = 120,
-}: SimpleLineChartProps) {
+export function SimpleLineChart({ data, label, color, height = 120 }: SimpleLineChartProps) {
+  const { colors } = useTheme();
+  const lineColor = color ?? colors.primary;
   const width = 300;
+
   if (data.length < 2) {
     return (
       <View style={styles.empty}>
-        <Text style={styles.label}>{label}</Text>
-        <Text style={styles.muted}>—</Text>
+        <ThemedText variant="label">{label}</ThemedText>
+        <ThemedText variant="body" muted>
+          —
+        </ThemedText>
       </View>
     );
   }
@@ -46,10 +47,10 @@ export function SimpleLineChart({
 
   return (
     <View style={styles.wrap}>
-      <Text style={styles.label}>{label}</Text>
+      <ThemedText variant="label">{label}</ThemedText>
       <Svg width={width} height={height}>
         <Line x1={0} y1={height - 10} x2={width} y2={height - 10} stroke={colors.border} />
-        <Polyline points={points} fill="none" stroke={color} strokeWidth={2} />
+        <Polyline points={points} fill="none" stroke={lineColor} strokeWidth={2} />
       </Svg>
     </View>
   );
@@ -57,7 +58,5 @@ export function SimpleLineChart({
 
 const styles = StyleSheet.create({
   wrap: { gap: spacing.xs },
-  label: { color: colors.text, fontWeight: '600', fontSize: 14 },
   empty: { gap: spacing.xs },
-  muted: { color: colors.textMuted },
 });

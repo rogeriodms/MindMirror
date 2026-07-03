@@ -1,6 +1,8 @@
 {
   "title": "History",
   "searchPlaceholder": "Search entries...",
+  "semanticSearch": "Semantic search",
+  "lexicalSearch": "Keyword search",
   "allTags": "All tags",
   "empty": "No entries yet",
   "morning": "Morning",

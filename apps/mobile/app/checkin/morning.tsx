@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react';
-import { ScrollView, TextInput, StyleSheet } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Screen } from '../../src/components/Screen';
 import { Button } from '../../src/components/Button';
+import { Input } from '../../src/components/Input';
 import { ScaleSlider } from '../../src/components/ScaleSlider';
 import { WizardSteps } from '../../src/components/WizardSteps';
 import { useApp } from '../../src/providers/AppProvider';
+import { useConfirmBack } from '../../src/navigation/useConfirmBack';
 import { todayDateString } from '../../src/utils/date';
-import { colors } from '../../src/theme/colors';
 import { spacing } from '../../src/theme/spacing';
 import type { MorningContent } from '@mindmirror/core';
 
@@ -24,6 +25,17 @@ export default function MorningCheckinScreen() {
   const [mainGoal, setMainGoal] = useState('');
   const [obstacle, setObstacle] = useState('');
   const [reaction, setReaction] = useState('');
+
+  const hasData =
+    wakeFeeling !== 5 ||
+    sleepQuality !== 5 ||
+    mainGoal.trim().length > 0 ||
+    gratitude.some(Boolean) ||
+    obstacle.trim().length > 0 ||
+    reaction.trim().length > 0;
+
+  const confirmBack = useConfirmBack(hasData);
+  const handleBack = step > 0 ? () => setStep(step - 1) : confirmBack;
 
   useEffect(() => {
     if (!repos) return;
@@ -66,17 +78,13 @@ export default function MorningCheckinScreen() {
   };
 
   return (
-    <Screen title={t('checkin:morning.title')}>
+    <Screen title={t('checkin:morning.title')} showBack onBack={handleBack}>
       <ScrollView contentContainerStyle={styles.scroll}>
         <WizardSteps
           step={step}
           totalSteps={STEPS}
           onBack={step > 0 ? () => setStep(step - 1) : undefined}
-          onNext={
-            step < STEPS - 1
-              ? () => setStep(step + 1)
-              : save
-          }
+          onNext={step < STEPS - 1 ? () => setStep(step + 1) : save}
           nextLabel={step < STEPS - 1 ? t('common:next') : t('common:save')}
           nextDisabled={step === 1 && !mainGoal.trim()}
         >
@@ -88,19 +96,15 @@ export default function MorningCheckinScreen() {
           ) : null}
           {step === 1 ? (
             <>
-              <TextInput
-                style={styles.input}
+              <Input
                 placeholder={t('checkin:morning.mainGoal')}
-                placeholderTextColor={colors.textMuted}
                 value={mainGoal}
                 onChangeText={setMainGoal}
               />
               {[0, 1, 2].map((i) => (
-                <TextInput
+                <Input
                   key={i}
-                  style={styles.input}
                   placeholder={t('checkin:morning.gratitudePlaceholder', { n: i + 1 })}
-                  placeholderTextColor={colors.textMuted}
                   value={gratitude[i]}
                   onChangeText={(v) => {
                     const next = [...gratitude];
@@ -113,17 +117,13 @@ export default function MorningCheckinScreen() {
           ) : null}
           {step === 2 ? (
             <>
-              <TextInput
-                style={styles.input}
+              <Input
                 placeholder={t('checkin:morning.possibleObstacle')}
-                placeholderTextColor={colors.textMuted}
                 value={obstacle}
                 onChangeText={setObstacle}
               />
-              <TextInput
-                style={styles.input}
+              <Input
                 placeholder={t('checkin:morning.plannedReaction')}
-                placeholderTextColor={colors.textMuted}
                 value={reaction}
                 onChangeText={setReaction}
               />
@@ -137,12 +137,4 @@ export default function MorningCheckinScreen() {
 
 const styles = StyleSheet.create({
   scroll: { flexGrow: 1, paddingBottom: spacing.xl },
-  input: {
-    backgroundColor: colors.surface,
-    borderRadius: 10,
-    padding: spacing.md,
-    color: colors.text,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
 });

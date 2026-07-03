@@ -1,12 +1,12 @@
-import { Text, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Screen } from '../../src/components/Screen';
 import { Button } from '../../src/components/Button';
+import { ThemedText } from '../../src/components/ThemedText';
 import { useApp } from '../../src/providers/AppProvider';
 import { rescheduleNotifications } from '../../src/notifications/reschedule';
 import { changeLanguage } from '../../src/i18n';
-import { colors } from '../../src/theme/colors';
 
 export default function BiometricScreen() {
   const { t } = useTranslation(['onboarding', 'common']);
@@ -31,8 +31,8 @@ export default function BiometricScreen() {
   };
 
   return (
-    <Screen title={t('onboarding:biometric.title')}>
-      <Text style={styles.body}>{t('onboarding:biometric.body')}</Text>
+    <Screen title={t('onboarding:biometric.title')} showBack onBack={() => router.back()}>
+      <ThemedText variant="body" muted style={styles.body}>{t('onboarding:biometric.body')}</ThemedText>
       <Button title={t('onboarding:biometric.enable')} onPress={() => finish(true)} style={styles.btn} />
       <Button title={t('onboarding:biometric.skip')} onPress={() => finish(false)} variant="secondary" />
     </Screen>
@@ -40,6 +40,6 @@ export default function BiometricScreen() {
 }
 
 const styles = StyleSheet.create({
-  body: { color: colors.textMuted, fontSize: 16, lineHeight: 24, flex: 1 },
+  body: { flex: 1 },
   btn: { marginTop: 'auto' },
 });

@@ -67,6 +67,8 @@ export async function wipeAllData(db: SQLite.SQLiteDatabase): Promise<void> {
     'health_snapshots',
     'insights',
     'summaries',
+    'entry_embeddings',
+    'consolidated_memories',
     'emotional_metrics',
     'daily_goals',
     'daily_entries',

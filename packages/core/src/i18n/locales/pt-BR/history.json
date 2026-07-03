@@ -1,6 +1,8 @@
 {
   "title": "Histórico",
   "searchPlaceholder": "Buscar nos registros...",
+  "semanticSearch": "Busca por significado",
+  "lexicalSearch": "Busca por palavra",
   "allTags": "Todas as tags",
   "empty": "Nenhum registro ainda",
   "morning": "Manhã",

@@ -16,5 +16,9 @@
   "scaleLabel": "{{value}}/10",
   "next": "Próximo",
   "stepOf": "Etapa {{current}} de {{total}}",
-  "error": "Algo deu errado. Tente novamente."
+  "error": "Algo deu errado. Tente novamente.",
+  "close": "Fechar",
+  "discardTitle": "Descartar alterações?",
+  "discardMessage": "Você tem conteúdo não salvo. Deseja sair mesmo assim?",
+  "discard": "Descartar"
 }

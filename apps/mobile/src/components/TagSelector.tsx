@@ -1,8 +1,9 @@
-import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import type { JournalTag } from '@mindmirror/core';
 import { useTranslation } from 'react-i18next';
-import { colors } from '../theme/colors';
 import { spacing } from '../theme/spacing';
+import { Chip } from './Chip';
+import { ThemedText } from './ThemedText';
 
 const ALL_TAGS: JournalTag[] = [
   'work', 'family', 'training', 'study', 'financial',
@@ -19,7 +20,7 @@ export function TagSelector({ selected, onChange }: TagSelectorProps) {
 
   const toggle = (tag: JournalTag) => {
     if (selected.includes(tag)) {
-      onChange(selected.filter((t) => t !== tag));
+      onChange(selected.filter((x) => x !== tag));
     } else {
       onChange([...selected, tag]);
     }
@@ -27,18 +28,17 @@ export function TagSelector({ selected, onChange }: TagSelectorProps) {
 
   return (
     <View style={styles.wrap}>
-      <Text style={styles.label}>{t('journal.tags')}</Text>
+      <ThemedText variant="label" muted>
+        {t('journal.tags')}
+      </ThemedText>
       <View style={styles.row}>
         {ALL_TAGS.map((tag) => (
-          <Pressable
+          <Chip
             key={tag}
+            label={t(`tags.${tag}`)}
+            selected={selected.includes(tag)}
             onPress={() => toggle(tag)}
-            style={[styles.chip, selected.includes(tag) && styles.chipActive]}
-          >
-            <Text style={[styles.chipText, selected.includes(tag) && styles.chipTextActive]}>
-              {t(`tags.${tag}`)}
-            </Text>
-          </Pressable>
+          />
         ))}
       </View>
     </View>
@@ -47,17 +47,5 @@ export function TagSelector({ selected, onChange }: TagSelectorProps) {
 
 const styles = StyleSheet.create({
   wrap: { gap: spacing.sm },
-  label: { color: colors.textMuted, fontSize: 14 },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  chip: {
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderRadius: 20,
-    backgroundColor: colors.surfaceElevated,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-  chipText: { color: colors.textMuted, fontSize: 13 },
-  chipTextActive: { color: '#fff', fontWeight: '600' },
 });

@@ -16,5 +16,9 @@
   "scaleLabel": "{{value}}/10",
   "next": "Siguiente",
   "stepOf": "Paso {{current}} de {{total}}",
-  "error": "Algo salió mal. Inténtalo de nuevo."
+  "error": "Algo salió mal. Inténtalo de nuevo.",
+  "close": "Cerrar",
+  "discardTitle": "¿Descartar cambios?",
+  "discardMessage": "Tienes contenido sin guardar. ¿Salir de todos modos?",
+  "discard": "Descartar"
 }

@@ -31,7 +31,16 @@ npm run build:dev:android
 Após instalar o APK no dispositivo:
 
 ```bash
-npm run dev -- --dev-client
+npm run dev:client
+```
+
+### IA local (llama.rn + whisper.rn)
+
+1. Abra **Configurações → IA** e baixe os 3 modelos (LLM, embedding, Whisper).
+2. Em builds release, adicione ao `android/app/proguard-rules.pro`:
+
+```proguard
+-keep class com.rnwhisper.** { *; }
 ```
 
 ## Perfis EAS

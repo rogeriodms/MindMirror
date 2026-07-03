@@ -1,25 +1,33 @@
 import { useEffect, useState } from 'react';
-import { ScrollView, TextInput, Text, StyleSheet } from 'react-native';
+import { ScrollView, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import type { JournalTag } from '@mindmirror/core';
 import { Screen } from '../../src/components/Screen';
 import { Button } from '../../src/components/Button';
+import { Input } from '../../src/components/Input';
+import { ThemedText } from '../../src/components/ThemedText';
 import { TagSelector } from '../../src/components/TagSelector';
 import { useApp } from '../../src/providers/AppProvider';
+import { useConfirmBack } from '../../src/navigation/useConfirmBack';
 import { todayDateString, getJournalPeriod } from '../../src/utils/date';
 import { checkEntrySafety, navigateToCrisisScreen } from '../../src/features/safety-check';
 import { analysisQueue } from '../../src/ai/analysis-queue';
+import { embeddingQueue } from '../../src/ai/embedding-queue';
 import { i18n } from '../../src/i18n';
-import { colors } from '../../src/theme/colors';
+import { useTheme } from '../../src/theme';
 import { spacing } from '../../src/theme/spacing';
 
 export default function NewJournalScreen() {
   const { t } = useTranslation(['checkin', 'common']);
-  const { repos, settings } = useApp();
+  const { colors } = useTheme();
+  const { repos } = useApp();
   const [body, setBody] = useState('');
   const [tags, setTags] = useState<JournalTag[]>([]);
   const [insight, setInsight] = useState<string | null>(null);
+
+  const hasUnsavedChanges = body.trim().length > 0 || tags.length > 0;
+  const handleBack = useConfirmBack(hasUnsavedChanges);
 
   const save = async () => {
     if (!repos || !body.trim()) return;
@@ -29,9 +37,8 @@ export default function NewJournalScreen() {
       return;
     }
     const entry = await repos.journal.create(todayDateString(), getJournalPeriod(), body.trim(), tags);
-    if (settings?.aiMode !== 'disabled') {
-      analysisQueue.enqueue(entry.id, body.trim(), i18n.language);
-    }
+    analysisQueue.enqueue(entry.id, body.trim(), i18n.language);
+    embeddingQueue.enqueue('journal', entry.id, body.trim());
     router.back();
   };
 
@@ -42,20 +49,21 @@ export default function NewJournalScreen() {
   }, []);
 
   return (
-    <Screen title={t('checkin:journal.title')}>
+    <Screen title={t('checkin:journal.title')} showBack onBack={handleBack}>
       <ScrollView contentContainerStyle={styles.scroll}>
-        <TextInput
-          style={styles.input}
+        <Input
           placeholder={t('checkin:journal.placeholder')}
-          placeholderTextColor={colors.textMuted}
           value={body}
           onChangeText={setBody}
           multiline
           numberOfLines={8}
           textAlignVertical="top"
+          style={styles.input}
         />
         <TagSelector selected={tags} onChange={setTags} />
-        {insight ? <Text style={styles.insight}>{insight}</Text> : null}
+        {insight ? (
+          <ThemedText variant="body" style={{ color: colors.primary, fontStyle: 'italic' }}>{insight}</ThemedText>
+        ) : null}
         <Button title={t('common:save')} onPress={save} disabled={!body.trim()} />
       </ScrollView>
     </Screen>
@@ -64,14 +72,5 @@ export default function NewJournalScreen() {
 
 const styles = StyleSheet.create({
   scroll: { gap: spacing.md, paddingBottom: spacing.xl },
-  input: {
-    backgroundColor: colors.surface,
-    borderRadius: 10,
-    padding: spacing.md,
-    color: colors.text,
-    borderWidth: 1,
-    borderColor: colors.border,
-    minHeight: 160,
-  },
-  insight: { color: colors.primary, fontSize: 14, fontStyle: 'italic' },
+  input: { minHeight: 160 },
 });

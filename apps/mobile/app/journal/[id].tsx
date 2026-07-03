@@ -1,19 +1,22 @@
 import { useEffect, useState } from 'react';
-import { ScrollView, TextInput, Text, StyleSheet, Alert } from 'react-native';
+import { ScrollView, StyleSheet, Alert } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import type { JournalEntry, JournalTag } from '@mindmirror/core';
 import { Screen } from '../../src/components/Screen';
 import { Button } from '../../src/components/Button';
+import { Input } from '../../src/components/Input';
+import { ThemedText } from '../../src/components/ThemedText';
 import { TagSelector } from '../../src/components/TagSelector';
 import { useApp } from '../../src/providers/AppProvider';
 import { isSameDay } from '../../src/utils/date';
-import { colors } from '../../src/theme/colors';
+import { useTheme } from '../../src/theme';
 import { spacing } from '../../src/theme/spacing';
 
 export default function JournalDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t } = useTranslation(['checkin', 'common']);
+  const { colors } = useTheme();
   const { repos } = useApp();
   const [entry, setEntry] = useState<JournalEntry | null>(null);
   const [editing, setEditing] = useState(false);
@@ -40,27 +43,34 @@ export default function JournalDetailScreen() {
     if (updated) setEntry(updated);
   };
 
-  if (!entry) return <Screen><Text style={styles.muted}>{t('common:loading')}</Text></Screen>;
+  if (!entry) {
+    return (
+      <Screen showBack onBack={() => router.back()}>
+        <ThemedText muted>{t('common:loading')}</ThemedText>
+      </Screen>
+    );
+  }
 
   const canEdit = isSameDay(entry.date);
 
   return (
-    <Screen>
+    <Screen showBack onBack={() => router.back()}>
       <ScrollView contentContainerStyle={styles.scroll}>
-        <Text style={styles.date}>{entry.date}</Text>
+        <ThemedText variant="small" muted>{entry.date}</ThemedText>
         {editing ? (
           <>
-            <TextInput style={styles.input} value={body} onChangeText={setBody} multiline textAlignVertical="top" />
+            <Input value={body} onChangeText={setBody} multiline textAlignVertical="top" />
             <TagSelector selected={tags} onChange={setTags} />
             <Button title={t('common:save')} onPress={save} />
             <Button title={t('common:cancel')} onPress={() => setEditing(false)} variant="secondary" />
           </>
         ) : (
           <>
-            <Text style={styles.body}>{entry.body}</Text>
-            <Text style={styles.tags}>{entry.tags.map((tag) => t(`checkin:tags.${tag}`)).join(' · ')}</Text>
+            <ThemedText variant="body">{entry.body}</ThemedText>
+            <ThemedText variant="label" style={{ color: colors.primary }}>
+              {entry.tags.map((tag) => t(`checkin:tags.${tag}`)).join(' · ')}
+            </ThemedText>
             {canEdit ? <Button title={t('common:edit')} onPress={() => setEditing(true)} variant="secondary" /> : null}
-            <Button title={t('common:back')} onPress={() => router.back()} variant="secondary" />
           </>
         )}
       </ScrollView>
@@ -70,9 +80,4 @@ export default function JournalDetailScreen() {
 
 const styles = StyleSheet.create({
   scroll: { gap: spacing.md },
-  date: { color: colors.textMuted },
-  body: { color: colors.text, fontSize: 16, lineHeight: 24 },
-  input: { backgroundColor: colors.surface, borderRadius: 10, padding: spacing.md, color: colors.text, minHeight: 120, borderWidth: 1, borderColor: colors.border },
-  tags: { color: colors.primary, fontSize: 13 },
-  muted: { color: colors.textMuted },
 });

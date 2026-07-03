@@ -5,11 +5,29 @@
   "eveningCard": "Check-in da noite",
   "done": "Concluído",
   "pending": "Pendente",
+  "viewRecord": "Ver registro",
+  "startCheckin": "Começar",
   "quickMood": "Como estou agora?",
+  "quickMoodSubtitle": "Registre seu humor em segundos",
   "journal": "Diário livre",
+  "journalSubtitle": "Escreva seus pensamentos",
   "voiceJournal": "Diário por voz",
+  "voiceJournalSubtitle": "Grave e salve com tags",
   "todayGoal": "Objetivo de hoje",
   "streak": "{{count}} dias seguidos",
+  "progress": {
+    "title": "Progresso do dia",
+    "none": "Comece seu cuidado diário com um check-in.",
+    "partial": "Você já começou — continue o ritmo de hoje.",
+    "complete": "Dia completo! Ótimo trabalho cuidando de você."
+  },
+  "actions": {
+    "title": "Ações rápidas"
+  },
+  "goal": {
+    "emptyTitle": "Defina seu foco do dia",
+    "emptySubtitle": "Faça o check-in da manhã para registrar um objetivo."
+  },
   "nav": {
     "home": "Hoje",
     "history": "Histórico",

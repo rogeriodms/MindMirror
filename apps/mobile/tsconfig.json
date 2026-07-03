@@ -5,15 +5,7 @@
     "moduleResolution": "bundler",
     "strict": true,
     "skipLibCheck": true,
-    "jsx": "react-jsx",
-    "paths": {
-      "@mindmirror/core": [
-        "../../packages/core/src/index.ts"
-      ],
-      "@mindmirror/core/*": [
-        "../../packages/core/src/*"
-      ]
-    }
+    "jsx": "react-jsx"
   },
   "include": [
     "app/**/*",

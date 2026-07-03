@@ -173,6 +173,8 @@ export interface ConsolidatedMemory {
 
 export type LocaleMode = 'device' | 'manual';
 
+export type ThemeMode = 'system' | 'light' | 'dark';
+
 export interface LocaleSettings {
   localeMode: LocaleMode;
   locale: string;
@@ -189,6 +191,8 @@ export interface UserSettings {
   locale: string;
   llmModelVersion?: string;
   embeddingModelVersion?: string;
-  aiMode: 'mock' | 'on_device' | 'disabled';
   pinEnabled: boolean;
+  themeMode: ThemeMode;
+  adsEnabled: boolean;
+  adsPersonalized: boolean;
 }

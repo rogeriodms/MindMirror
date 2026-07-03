@@ -1,12 +1,17 @@
 import { useState, useCallback, useEffect } from 'react';
-import { ScrollView, TextInput, Text, StyleSheet, Pressable, FlatList } from 'react-native';
+import { ScrollView, StyleSheet, Pressable, FlatList } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import type { JournalTag } from '@mindmirror/core';
 import { Screen } from '../../src/components/Screen';
+import { Input } from '../../src/components/Input';
+import { Chip } from '../../src/components/Chip';
+import { Card } from '../../src/components/Card';
+import { EmptyState } from '../../src/components/EmptyState';
+import { ThemedText } from '../../src/components/ThemedText';
 import { useApp } from '../../src/providers/AppProvider';
 import type { JournalListItem } from '../../src/repositories/journal-repository';
-import { colors } from '../../src/theme/colors';
+import { semanticSearchJournal } from '../../src/ai/semantic-search';
 import { spacing } from '../../src/theme/spacing';
 
 const TAGS: (JournalTag | 'all')[] = [
@@ -18,17 +23,25 @@ export default function HistoryScreen() {
   const { repos } = useApp();
   const [search, setSearch] = useState('');
   const [tag, setTag] = useState<JournalTag | 'all'>('all');
+  const [semanticMode, setSemanticMode] = useState(false);
   const [items, setItems] = useState<JournalListItem[]>([]);
 
   const load = useCallback(async () => {
     if (!repos) return;
+    if (semanticMode && search.trim()) {
+      const results = await semanticSearchJournal(search, repos.embeddings, repos.journal, 50);
+      let list = results.map((r) => r.entry);
+      if (tag !== 'all') list = list.filter((item) => item.tags?.includes(tag));
+      setItems(list);
+      return;
+    }
     const list = await repos.journal.list({
       search: search || undefined,
       tag: tag === 'all' ? undefined : tag,
       limit: 50,
     });
     setItems(list);
-  }, [repos, search, tag]);
+  }, [repos, search, tag, semanticMode]);
 
   useFocusEffect(useCallback(() => { void load(); }, [load]));
 
@@ -38,30 +51,45 @@ export default function HistoryScreen() {
   }, [search, load]);
 
   return (
-    <Screen title={t('history:title')}>
-      <TextInput
-        style={styles.search}
+    <Screen title={t('history:title')} showAds>
+      <Input
         placeholder={t('history:searchPlaceholder')}
-        placeholderTextColor={colors.textMuted}
         value={search}
         onChangeText={setSearch}
         onSubmitEditing={() => void load()}
       />
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.tags}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.modeRow} contentContainerStyle={styles.tagsContent}>
+        <Chip
+          label={t('history:lexicalSearch')}
+          selected={!semanticMode}
+          onPress={() => setSemanticMode(false)}
+        />
+        <Chip
+          label={t('history:semanticSearch')}
+          selected={semanticMode}
+          onPress={() => setSemanticMode(true)}
+        />
+      </ScrollView>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.tags} contentContainerStyle={styles.tagsContent}>
         {TAGS.map((tg) => (
-          <Pressable key={tg} onPress={() => setTag(tg)} style={[styles.chip, tag === tg && styles.chipActive]}>
-            <Text style={styles.chipText}>{tg === 'all' ? t('history:allTags') : t(`checkin:tags.${tg}`)}</Text>
-          </Pressable>
+          <Chip
+            key={tg}
+            label={tg === 'all' ? t('history:allTags') : t(`checkin:tags.${tg}`)}
+            selected={tag === tg}
+            onPress={() => setTag(tg)}
+          />
         ))}
       </ScrollView>
       <FlatList
         data={items}
         keyExtractor={(item) => item.id}
-        ListEmptyComponent={<Text style={styles.empty}>{t('history:empty')}</Text>}
+        ListEmptyComponent={<EmptyState title={t('history:empty')} />}
         renderItem={({ item }) => (
-          <Pressable style={styles.item} onPress={() => router.push(`/journal/${item.id}`)}>
-            <Text style={styles.itemDate}>{item.date}</Text>
-            <Text style={styles.itemPreview} numberOfLines={2}>{item.preview}</Text>
+          <Pressable onPress={() => router.push(`/journal/${item.id}`)}>
+            <Card style={styles.item}>
+              <ThemedText variant="small" muted>{item.date}</ThemedText>
+              <ThemedText variant="body" numberOfLines={2}>{item.preview}</ThemedText>
+            </Card>
           </Pressable>
         )}
       />
@@ -70,33 +98,8 @@ export default function HistoryScreen() {
 }
 
 const styles = StyleSheet.create({
-  search: {
-    backgroundColor: colors.surface,
-    borderRadius: 10,
-    padding: spacing.md,
-    color: colors.text,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
+  modeRow: { maxHeight: 44, marginBottom: spacing.xs },
   tags: { maxHeight: 44, marginVertical: spacing.sm },
-  chip: {
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderRadius: 16,
-    backgroundColor: colors.surfaceElevated,
-    marginRight: spacing.sm,
-  },
-  chipActive: { backgroundColor: colors.primary },
-  chipText: { color: colors.text, fontSize: 13 },
-  item: {
-    backgroundColor: colors.surface,
-    padding: spacing.md,
-    borderRadius: 12,
-    marginBottom: spacing.sm,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  itemDate: { color: colors.textMuted, fontSize: 12 },
-  itemPreview: { color: colors.text, marginTop: spacing.xs },
-  empty: { color: colors.textMuted, textAlign: 'center', marginTop: spacing.xl },
+  tagsContent: { gap: spacing.sm },
+  item: { marginBottom: spacing.sm },
 });
