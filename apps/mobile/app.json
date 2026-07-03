@@ -6,6 +6,12 @@
     "orientation": "portrait",
     "scheme": "mindmirror",
     "userInterfaceStyle": "automatic",
+    "icon": "./assets/icon.png",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#1C2163"
+    },
     "plugins": [
       "expo-router",
       "expo-localization",
@@ -31,6 +37,10 @@
     ],
     "android": {
       "package": "com.maggiotech.mindmirror",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#1C2163"
+      },
       "permissions": [
         "RECORD_AUDIO",
         "USE_BIOMETRIC",
